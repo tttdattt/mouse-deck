@@ -38,8 +38,8 @@ function mapDiscordVerifyError(rawCode: string, isJa: boolean): string {
     case 'discord_already_linked':
     case 'already_linked':
       return isJa
-        ? 'この Discord アカウントはすでに別の MOUSE DECK アカウントに連携されています。'
-        : 'This Discord account is already linked to another MOUSE DECK account.';
+        ? 'この Discord アカウントはすでに別の MOUSE\u00A0DECK アカウントに連携されています。'
+        : 'This Discord account is already linked to another MOUSE\u00A0DECK account.';
     case 'invalid_token':
     case 'expired_token':
     case 'token_expired':
@@ -226,7 +226,7 @@ export const WebDiscordVerifyPage: React.FC<WebDiscordVerifyPageProps> = ({
                     {initialQuery.roles.map((role) => (
                       <span
                         key={role}
-                        className="px-2.5 py-1 bg-[#FF5500]/12 text-[#FF5500] text-[11px] font-semibold tracking-[0.06em] uppercase"
+                        className="px-2.5 py-1 bg-[#FF5500]/12 text-[#FF5500] text-[11px] font-semibold tracking-[0.06em] uppercase whitespace-nowrap"
                       >
                         {role}
                       </span>
@@ -278,7 +278,7 @@ export const WebDiscordVerifyPage: React.FC<WebDiscordVerifyPageProps> = ({
                     type="button"
                     data-testid="discord-verify-retry-btn"
                     onClick={handleRetryFromError}
-                    className="w-full h-11 px-5 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
+                    className="w-full h-11 px-5 rounded-none bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-none"
                   >
                     {isJa ? 'もう一度試す' : 'Try Again'}
                   </button>
@@ -330,7 +330,7 @@ export const WebDiscordVerifyPage: React.FC<WebDiscordVerifyPageProps> = ({
                     disabled={redirecting || switchingAccount}
                     data-testid="discord-verify-link-btn"
                     onClick={() => handleStartDiscordLink('link')}
-                    className="w-full h-11 px-5 bg-[#FF5500] hover:bg-[#FF661A] disabled:opacity-60 text-[#09090B] text-xs font-bold inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer disabled:cursor-not-allowed"
+                    className="w-full h-11 px-5 rounded-none bg-[#FF5500] hover:bg-[#FF661A] disabled:opacity-60 text-[#09090B] text-xs font-bold inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none"
                   >
                     {redirecting ? (
                       <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
@@ -373,7 +373,7 @@ export const WebDiscordVerifyPage: React.FC<WebDiscordVerifyPageProps> = ({
                     disabled={redirecting}
                     data-testid="discord-verify-primary-btn"
                     onClick={() => handleStartDiscordLink('discord_verify')}
-                    className="w-full h-11 px-5 bg-[#FF5500] hover:bg-[#FF661A] disabled:opacity-60 text-[#09090B] text-xs font-bold inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer disabled:cursor-not-allowed"
+                    className="w-full h-11 px-5 rounded-none bg-[#FF5500] hover:bg-[#FF661A] disabled:opacity-60 text-[#09090B] text-xs font-bold inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none"
                   >
                     {redirecting ? (
                       <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
@@ -420,9 +420,12 @@ export const WebDiscordVerifyPage: React.FC<WebDiscordVerifyPageProps> = ({
                   e.preventDefault();
                   onOpenContact();
                 }}
-                className="hover:text-[#F4F4F6] transition-colors"
+                className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                {t.webLanding.footerContact}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerContact}
+                  <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+                </span>
               </a>
             )}
             {onOpenCommunity && (
@@ -432,9 +435,12 @@ export const WebDiscordVerifyPage: React.FC<WebDiscordVerifyPageProps> = ({
                   e.preventDefault();
                   onOpenCommunity();
                 }}
-                className="hover:text-[#F4F4F6] transition-colors"
+                className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                {t.webLanding.footerDiscord}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerDiscord}
+                  <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+                </span>
               </a>
             )}
             {onOpenTerms && (
@@ -444,9 +450,12 @@ export const WebDiscordVerifyPage: React.FC<WebDiscordVerifyPageProps> = ({
                   e.preventDefault();
                   onOpenTerms();
                 }}
-                className="hover:text-[#F4F4F6] transition-colors"
+                className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                {t.webLanding.footerTerms}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerTerms}
+                  <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+                </span>
               </a>
             )}
             {onOpenPrivacy && (
@@ -456,9 +465,12 @@ export const WebDiscordVerifyPage: React.FC<WebDiscordVerifyPageProps> = ({
                   e.preventDefault();
                   onOpenPrivacy();
                 }}
-                className="hover:text-[#F4F4F6] transition-colors"
+                className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                {t.webLanding.footerPrivacy}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerPrivacy}
+                  <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+                </span>
               </a>
             )}
           </div>

@@ -177,10 +177,63 @@ function fail(code, msg) {
   }
 }
 
+// 8. Hover menu delay constant & wiring check (MenuShowDelay = 400ms)
+{
+  const timingPath = path.join(mouseDeckRoot, 'src', 'constants', 'menuTiming.ts');
+  if (!fs.existsSync(timingPath)) {
+    fail('menu-timing-missing', `Missing src/constants/menuTiming.ts`);
+  } else {
+    const timingSrc = readText(timingPath);
+    if (!timingSrc.includes('MENU_SHOW_DELAY_MS') || !timingSrc.includes('MENU_HIDE_DELAY_MS')) {
+      fail('menu-timing-export', `menuTiming.ts must export MENU_SHOW_DELAY_MS and MENU_HIDE_DELAY_MS`);
+    }
+  }
+  for (const rel of [
+    'WebSiteHeader.tsx',
+    'AccountMenuButton.tsx',
+    'Header.tsx',
+    'ConnectionGate.tsx',
+    'WebComparePage.tsx',
+  ]) {
+    const src = readText(path.join(mouseDeckRoot, 'src', 'components', rel));
+    if (!src.includes('menuTiming')) {
+      fail('menu-timing-unused', `src/components/${rel} must import shared menuTiming constants`);
+    }
+  }
+}
+
+// 9. Global Japanese phrase line-break protection (auto-phrase) in both apps
+{
+  for (const [label, cssPath] of [
+    ['mouse-deck', path.join(mouseDeckRoot, 'src', 'index.css')],
+    ['admin', path.join(adminRoot, 'src', 'index.css')],
+  ]) {
+    const css = readText(cssPath);
+    if (!css.includes('auto-phrase')) {
+      fail('css-auto-phrase-missing', `${label} src/index.css must include word-break: auto-phrase`);
+    }
+  }
+}
+
+// 10. Discord Interactions Endpoint sync & no fake release toggles / removed FAQ buttons
+{
+  const adminWorker = readText(path.join(adminRoot, 'worker', 'index.ts'));
+  const adminView = readText(path.join(adminRoot, 'src', 'components', 'AnnouncementsDiscordView.tsx'));
+  if (!adminWorker.includes('/api/discord/sync-interactions-url') || !adminWorker.includes('interactionsEndpointOk')) {
+    fail('discord-endpoint-sync-missing', `Admin worker must expose /api/discord/sync-interactions-url and interactionsEndpointOk`);
+  }
+  if (/releaseDraft\.channels\.(app|web)\b/.test(adminView)) {
+    fail('admin-fake-release-toggle', `AnnouncementsDiscordView.tsx must not contain unwired releaseDraft.channels.app/web toggles`);
+  }
+  if (adminWorker.includes('md_help_account') || adminWorker.includes('md_help_connection') || adminWorker.includes('md_help_battery')) {
+    fail('admin-unrequested-faq-btn', `Admin worker must not post unrequested FAQ buttons (md_help_*)`);
+  }
+}
+
 if (errors.length > 0) {
   console.error(`❌ [feature-wiring-gate] ${errors.length} wiring defect(s) detected:`);
   for (const e of errors) console.error(`   - ${e}`);
   process.exit(1);
 }
 
-console.log('✅ [feature-wiring-gate] All settings, D1 configs, events, error codes, mail builders, Admin APIs, and remote overrides are wired.');
+console.log('✅ [feature-wiring-gate] All settings, D1 configs, events, error codes, mail builders, Admin APIs, remote overrides, menu timing, CSS wrapping, and Discord panel rules are wired.');

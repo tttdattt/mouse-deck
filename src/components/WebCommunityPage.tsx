@@ -123,7 +123,7 @@ export const WebCommunityPage: React.FC<WebCommunityPageProps> = ({
           {
             num: '02',
             title: 'アカウント連携ロール',
-            body: 'MOUSE DECK アカウントを Discord と連携すると、登録・実機接続状況に応じて DECK MEMBER / DECK USER ロールが付与されます。連携解除時はロールも自動で解除されます。',
+            body: 'MOUSE\u00A0DECK アカウントを Discord と連携すると、登録・実機接続状況に応じて DECK\u00A0MEMBER / DECK\u00A0USER ロールが付与されます。連携解除時はロールも自動で解除されます。',
           },
           {
             num: '03',
@@ -140,7 +140,7 @@ export const WebCommunityPage: React.FC<WebCommunityPageProps> = ({
           {
             num: '02',
             title: 'Account Verification Roles',
-            body: 'Link your MOUSE DECK Account with Discord to receive DECK MEMBER or DECK USER roles. Unlinking Discord in Account Settings automatically removes these roles.',
+            body: 'Link your MOUSE\u00A0DECK Account with Discord to receive DECK\u00A0MEMBER or DECK\u00A0USER roles. Unlinking Discord in Account Settings automatically removes these roles.',
           },
           {
             num: '03',
@@ -186,19 +186,19 @@ export const WebCommunityPage: React.FC<WebCommunityPageProps> = ({
               <div className="flex items-center gap-3.5 sm:gap-4">
                 <DiscordMark className="w-8 h-8 sm:w-10 sm:h-10 text-[#8B95FF] shrink-0" />
                 <h1 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] leading-[1.12] text-[#F4F4F6]">
-                  {lang === 'ja' ? 'MOUSE DECK 公式 Discord' : 'Official MOUSE DECK Discord'}
+                  {lang === 'ja' ? 'MOUSE\u00A0DECK 公式 Discord' : 'Official MOUSE\u00A0DECK Discord'}
                 </h1>
               </div>
 
               <p className="mt-6 text-sm sm:text-base text-[#A1A1AA] leading-[1.9] max-w-2xl [word-break:auto-phrase]">
                 {lang === 'ja' ? (
                   <>
-                    参加時の言語選択（JP / EN）やサーバー内サポートパネルでのチケット作成・セルフヘルプ確認、アカウント連携ロール（DECK MEMBER / DECK USER）に対応した公式 Discord サーバーです。
+                    参加時の言語選択（JP / EN）やサーバー内サポートパネルでのチケット作成・セルフヘルプ確認、アカウント連携ロール（DECK&nbsp;MEMBER / DECK&nbsp;USER）に対応した公式 Discord サーバーです。
                     <br className="hidden sm:inline" />
                     どなたでも気軽にご参加いただけます。
                   </>
                 ) : (
-                  'Our official Discord server with join-time language selection (JP / EN), an in-server support panel for tickets and self-help, collection sharing, and account verification roles (DECK MEMBER / DECK USER). Everyone is welcome to join.'
+                  'Our official Discord server with join-time language selection (JP / EN), an in-server support panel for tickets and self-help, collection sharing, and account verification roles (DECK\u00A0MEMBER / DECK\u00A0USER). Everyone is welcome to join.'
                 )}
               </p>
 

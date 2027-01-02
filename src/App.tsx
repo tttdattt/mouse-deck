@@ -106,9 +106,7 @@ const WebAccountPage = lazy(() =>
 const WebLoginPage = lazy(() =>
   import('./components/WebLoginPage').then((m) => ({ default: m.WebLoginPage }))
 );
-const AccountSettingsPanel = lazy(() =>
-  import('./components/AccountSettingsPanel').then((m) => ({ default: m.AccountSettingsPanel }))
-);
+import { AccountSettingsPanel } from './components/AccountSettingsPanel';
 const CollectionExportPage = lazy(() =>
   import('./components/CollectionExportPage').then((m) => ({ default: m.CollectionExportPage }))
 );
@@ -513,6 +511,7 @@ function AppContent(
     search: string;
   } | null>(null);
   const [appSettingsTab, setAppSettingsTab] = useState<'app' | 'account'>('app');
+  const accountOpenedFromAppSettingsRef = useRef<boolean>(false);
   const isTauri = isTauriRuntime();
   const { onlineCount, offlineCount } = usePresenceCounts();
   const [webRoute, setWebRoute] = useState<WebRoute>(() =>
@@ -2443,11 +2442,12 @@ function AppContent(
   }, [isTauri, navigateToWebCollection]);
 
   const handleOpenAccountFromAccount = useCallback(
-    (initialTab: AccountSettingsTab = 'settings') => {
+    (initialTab: AccountSettingsTab = 'account') => {
       if (isAnyPublicWebPage && !isTauri) {
         setWebAccountInitialTab(initialTab);
         navigateToWebAccount();
       } else {
+        accountOpenedFromAppSettingsRef.current = showAppSettingsScreen;
         setShowAppTicketsScreen(false);
         setShowAppContactScreen(false);
         setShowAppDevicesScreen(false);
@@ -2458,7 +2458,7 @@ function AppContent(
         setShowAppSettingsScreen(true);
       }
     },
-    [isAnyPublicWebPage, isTauri, navigateToWebAccount]
+    [isAnyPublicWebPage, isTauri, navigateToWebAccount, showAppSettingsScreen]
   );
 
   const handleOpenLoginFromAccount = useCallback(
@@ -3307,129 +3307,92 @@ function AppContent(
                 <button
                   type="button"
                   data-testid="app-settings-back-btn"
-                  onClick={() => setShowAppSettingsScreen(false)}
-                  className="inline-flex items-center gap-2 py-1 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+                  onClick={() => {
+                    if (appSettingsTab === 'account' && accountOpenedFromAppSettingsRef.current) {
+                      accountOpenedFromAppSettingsRef.current = false;
+                      setAppSettingsTab('app');
+                    } else {
+                      accountOpenedFromAppSettingsRef.current = false;
+                      setShowAppSettingsScreen(false);
+                    }
+                  }}
+                  className="group/back inline-flex items-center gap-2 py-1 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                 >
                   <ArrowLeft className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <span>
-                    {collectionSnapshot?.inCollectionView
+                  <span className="relative inline-block pb-0.5">
+                    {appSettingsTab === 'account'
                       ? lang === 'ja'
-                        ? 'コレクションに戻る'
-                        : 'Back to Collection'
-                      : lang === 'ja'
-                        ? '戻る'
-                        : 'Back'}
+                        ? '設定に戻る'
+                        : 'Back to Settings'
+                      : collectionSnapshot?.inCollectionView
+                        ? lang === 'ja'
+                          ? 'コレクションに戻る'
+                          : 'Back to Collection'
+                        : lang === 'ja'
+                          ? '戻る'
+                          : 'Back'}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/back:scale-x-100 group-focus-visible/back:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80"
+                    />
                   </span>
                 </button>
-
-                <div
-                  role="tablist"
-                  aria-label={lang === 'ja' ? '設定切替' : 'Settings sections'}
-                  className="flex items-center gap-6 h-full"
-                >
-                  {(
-                    [
-                      { id: 'app' as const, label: lang === 'ja' ? 'アプリ設定' : 'App Settings' },
-                      {
-                        id: 'account' as const,
-                        label: lang === 'ja' ? 'アカウント設定' : 'Account Settings',
-                      },
-                    ]
-                  ).map((tab) => {
-                    const selected = appSettingsTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={selected}
-                        data-testid={`app-settings-tab-${tab.id}`}
-                        onClick={() => setAppSettingsTab(tab.id)}
-                        className={`relative h-full inline-flex items-center text-xs sm:text-[13px] font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none ${
-                          selected
-                            ? 'text-[#F4F4F6] font-semibold'
-                            : 'text-[#8E8E96] hover:text-[#D4D4D8]'
-                        }`}
-                      >
-                        {tab.label}
-                        {selected && (
-                          <motion.span
-                            layoutId="app-settings-tab-underline"
-                            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                            className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#FF5500]"
-                          />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
               </div>
             </header>
 
             <main className="flex-1 w-full px-6 md:px-10 py-8 md:py-10">
-              <AnimatePresence mode="wait" initial={false}>
-                {appSettingsTab === 'app' ? (
-                  <motion.div
-                    key="app-settings-tab-content-app"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <SettingsView
-                      settings={hubState.settings}
-                      telemetry={viewTelemetry}
-                      deviceSpec={deviceSpec}
-                      profile={activeProfile}
-                      activeProfileId={hubState.activeProfileId}
-                      onUpdateProfile={handleUpdateProfile}
-                      onUpdateSettings={handleUpdateSettings}
-                      onUpdateTelemetryHardware={handleUpdateTelemetryHardware}
-                      onFactoryReset={handleFactoryReset}
-                      onOpenWelcome={() => setShowWelcomeModal(true)}
-                      onOpenGuide={() => {
-                        setGuideInitialLang(undefined);
-                        setShowGuideModal(true);
-                      }}
-                      onOpenContact={() => setShowAppContactScreen(true)}
-                      isWebDemo={isWebDemo}
-                      hasConnectedDevice={!collectionSnapshot?.inCollectionView}
-                      onNavigateDownload={isWebDemo ? navigateToWebLanding : undefined}
-                    />
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="app-settings-tab-content-account"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <div className="w-full max-w-3xl mx-auto">
-                      {accountUser ? (
-                        <AccountSettingsPanel
-                          activeTab="account"
-                          includeNotificationsInAccountTab
-                        />
-                      ) : (
-                        <div className="py-12 flex flex-col items-start gap-5">
-                          <h2 className="text-xl font-bold tracking-[-0.02em] text-[#F4F4F6]">
-                            {lang === 'ja' ? 'アカウント設定' : 'Account Settings'}
-                          </h2>
-                          <button
-                            type="button"
-                            data-testid="app-account-settings-login-btn"
-                            onClick={() => openAuthModal('login')}
-                            className="px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-none"
-                          >
-                            {lang === 'ja' ? 'ログイン' : 'Sign In'}
-                          </button>
-                        </div>
-                      )}
+              {appSettingsTab === 'app' ? (
+                <SettingsView
+                  settings={hubState.settings}
+                  telemetry={viewTelemetry}
+                  deviceSpec={deviceSpec}
+                  profile={activeProfile}
+                  activeProfileId={hubState.activeProfileId}
+                  onUpdateProfile={handleUpdateProfile}
+                  onUpdateSettings={handleUpdateSettings}
+                  onUpdateTelemetryHardware={handleUpdateTelemetryHardware}
+                  onFactoryReset={handleFactoryReset}
+                  onOpenWelcome={() => setShowWelcomeModal(true)}
+                  onOpenGuide={() => {
+                    setGuideInitialLang(undefined);
+                    setShowGuideModal(true);
+                  }}
+                  onOpenContact={() => setShowAppContactScreen(true)}
+                  isWebDemo={isWebDemo}
+                  hasConnectedDevice={!collectionSnapshot?.inCollectionView}
+                  onNavigateDownload={isWebDemo ? navigateToWebLanding : undefined}
+                />
+              ) : (
+                <div className="w-full max-w-3xl mx-auto">
+                  {accountUser ? (
+                    <div className="space-y-8">
+                      <div className="border-b border-white/[0.08] pb-4">
+                        <h1 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#F4F4F6]">
+                          {lang === 'ja' ? 'アカウント設定' : 'Account Settings'}
+                        </h1>
+                      </div>
+                      <AccountSettingsPanel
+                        activeTab="account"
+                        includeNotificationsInAccountTab
+                      />
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  ) : (
+                    <div className="py-12 flex flex-col items-start gap-5">
+                      <h2 className="text-xl font-bold tracking-[-0.02em] text-[#F4F4F6]">
+                        {lang === 'ja' ? 'アカウント設定' : 'Account Settings'}
+                      </h2>
+                      <button
+                        type="button"
+                        data-testid="app-account-settings-login-btn"
+                        onClick={() => openAuthModal('login')}
+                        className="px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold rounded-none active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-none"
+                      >
+                        {lang === 'ja' ? 'ログイン' : 'Sign In'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </main>
           </motion.div>
         ) : showAppExportScreen ? (
@@ -3880,13 +3843,13 @@ function AppContent(
                   </p>
                 </div>
 
-                <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-white/[0.08]">
+                <div className="flex items-center justify-end gap-5 pt-3 border-t border-white/[0.08]">
                   <button
                     type="button"
                     data-testid="return-collection-cancel-btn"
                     disabled={isReturningToCollection}
                     onClick={() => setShowReturnCollectionModal(false)}
-                    className="px-4 py-2 border border-white/[0.12] hover:border-white/25 text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer disabled:opacity-50"
+                    className="py-2 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 cursor-pointer disabled:opacity-50 focus-visible:outline-none"
                   >
                     {t.collection.returnConfirmDialog.cancel}
                   </button>
@@ -3895,7 +3858,7 @@ function AppContent(
                     data-testid="return-collection-confirm-btn"
                     disabled={isReturningToCollection}
                     onClick={() => void handleConfirmReturnToCollection()}
-                    className="px-4 py-2 bg-[#FF5500] hover:bg-[#ff661a] text-xs font-semibold text-[#111113] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer disabled:opacity-60"
+                    className="px-5 py-2 bg-[#FF5500] hover:bg-[#FF661A] rounded-none text-xs font-bold text-[#09090B] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer disabled:opacity-60 focus-visible:outline-none"
                   >
                     {t.collection.returnConfirmDialog.confirm}
                   </button>

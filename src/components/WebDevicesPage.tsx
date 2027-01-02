@@ -3333,9 +3333,12 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                   href={contactHref}
                   data-testid="devices-footer-contact-link"
                   onClick={handleContactLinkClick}
-                  className="text-[#D4D4D8] hover:text-[#FF5500] underline decoration-white/25 underline-offset-4 hover:decoration-[#FF5500] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+                  className="group/link text-[#D4D4D8] hover:text-[#FF5500] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
                 >
-                  {t.webLanding.footerContact}
+                  <span className="relative inline-block pb-0.5">
+                    {t.webLanding.footerContact}
+                    <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#FF5500]" />
+                  </span>
                 </a>
               </span>
 

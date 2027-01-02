@@ -37,7 +37,11 @@ interface DiscordLanguagePanelConfig {
 
 interface DiscordCommunityPanelsConfig {
   language: DiscordLanguagePanelConfig;
-  support: { channelId: string };
+  support: {
+    channelId: string;
+    jpChannelId: string;
+    enChannelId: string;
+  };
 }
 
 interface DiscordContactConfig {
@@ -49,6 +53,8 @@ interface DiscordVerifyConfig {
   enabled: boolean;
   guildId: string;
   channelId: string;
+  jpChannelId: string;
+  enChannelId: string;
   memberRoleId: string;
   userRoleId: string;
 }
@@ -98,25 +104,29 @@ export async function loadDiscordVerifyConfig(db: D1Like): Promise<DiscordVerify
       .prepare(`SELECT value FROM discord_settings WHERE key = 'discord_verify_config'`)
       .first<{ value: string }>();
     if (!row?.value) {
-      return { enabled: false, guildId: '', channelId: '', memberRoleId: '', userRoleId: '' };
+      return { enabled: false, guildId: '', channelId: '', jpChannelId: '', enChannelId: '', memberRoleId: '', userRoleId: '' };
     }
     const parsed = JSON.parse(row.value) as Partial<DiscordVerifyConfig>;
+    const jpChannelId = String(parsed.jpChannelId ?? parsed.channelId ?? '').trim();
+    const enChannelId = String(parsed.enChannelId ?? '').trim();
     return {
       enabled: Boolean(parsed.enabled),
       guildId: String(parsed.guildId ?? ''),
-      channelId: String(parsed.channelId ?? ''),
+      channelId: jpChannelId || String(parsed.channelId ?? ''),
+      jpChannelId,
+      enChannelId,
       memberRoleId: String(parsed.memberRoleId ?? ''),
       userRoleId: String(parsed.userRoleId ?? ''),
     };
   } catch {
-    return { enabled: false, guildId: '', channelId: '', memberRoleId: '', userRoleId: '' };
+    return { enabled: false, guildId: '', channelId: '', jpChannelId: '', enChannelId: '', memberRoleId: '', userRoleId: '' };
   }
 }
 
 export async function loadDiscordCommunityPanelsConfig(db: D1Like): Promise<DiscordCommunityPanelsConfig> {
   const empty: DiscordCommunityPanelsConfig = {
     language: { channelId: '', jpRoleId: '', enRoleId: '' },
-    support: { channelId: '' },
+    support: { channelId: '', jpChannelId: '', enChannelId: '' },
   };
   try {
     const row = await db
@@ -124,6 +134,8 @@ export async function loadDiscordCommunityPanelsConfig(db: D1Like): Promise<Disc
       .first<{ value: string }>();
     if (!row?.value) return empty;
     const parsed = JSON.parse(row.value) as Partial<DiscordCommunityPanelsConfig>;
+    const jpSupportCh = String(parsed.support?.jpChannelId ?? parsed.support?.channelId ?? '').trim();
+    const enSupportCh = String(parsed.support?.enChannelId ?? '').trim();
     return {
       language: {
         channelId: String(parsed.language?.channelId ?? ''),
@@ -131,7 +143,9 @@ export async function loadDiscordCommunityPanelsConfig(db: D1Like): Promise<Disc
         enRoleId: String(parsed.language?.enRoleId ?? ''),
       },
       support: {
-        channelId: String(parsed.support?.channelId ?? ''),
+        channelId: jpSupportCh || String(parsed.support?.channelId ?? ''),
+        jpChannelId: jpSupportCh,
+        enChannelId: enSupportCh,
       },
     };
   } catch {
@@ -530,7 +544,8 @@ export async function postDiscordVerifyPublicNotice(
   env: DiscordVerifyEnv,
   channelId: string,
   discordUserId: string,
-  roles: string[]
+  roles: string[],
+  lang: 'ja' | 'en' = 'ja'
 ): Promise<boolean> {
   const botToken = (env.DISCORD_BOT_TOKEN ?? '').trim();
   const cleanChannelId = channelId.trim();
@@ -539,6 +554,10 @@ export async function postDiscordVerifyPublicNotice(
     return false;
   }
   const roleText = roles.map((r) => `\`${r}\``).join(' / ');
+  const content =
+    lang === 'en'
+      ? `<@${cleanUserId}> has completed account verification!\nAssigned roles: ${roleText}`
+      : `<@${cleanUserId}> さんのアカウント認証が完了しました！\n付与ロール: ${roleText}`;
   try {
     const res = await fetch(`https://discord.com/api/v10/channels/${cleanChannelId}/messages`, {
       method: 'POST',
@@ -547,7 +566,7 @@ export async function postDiscordVerifyPublicNotice(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        content: `<@${cleanUserId}> さんのアカウント認証が完了しました！\n付与ロール: ${roleText}`,
+        content,
         allowed_mentions: {
           users: [cleanUserId],
         },
@@ -565,19 +584,34 @@ export function formatDiscordVerifyReplyMessage(params: {
   newlyAddedRoles: string[];
   hasHardware: boolean;
   hasUserRoleConfigured: boolean;
+  lang?: 'ja' | 'en';
 }): string {
-  const { userId, roles, newlyAddedRoles, hasHardware, hasUserRoleConfigured } = params;
+  const { userId, roles, newlyAddedRoles, hasHardware, hasUserRoleConfigured, lang = 'ja' } = params;
   const roleText = roles.map((r) => `\`${r}\``).join(' / ');
+  if (lang === 'en') {
+    if (newlyAddedRoles.length === 0) {
+      const base = `Your account is already verified (ID: \`${userId}\`).\nCurrent roles: ${roleText}`;
+      if (!hasHardware && hasUserRoleConfigured) {
+        return `${base}\nConnect a physical mouse in the Windows app and press Verify again to receive \`DECK\u00A0USER\`.`;
+      }
+      return base;
+    }
+    const base = `Verification complete (ID: \`${userId}\`).\nAssigned roles: ${roleText}`;
+    if (!hasHardware && hasUserRoleConfigured) {
+      return `${base}\nConnect a physical mouse in the Windows app to also receive \`DECK\u00A0USER\`.`;
+    }
+    return base;
+  }
   if (newlyAddedRoles.length === 0) {
     const base = `すでにロールが付与されており、認証は完了しています（ID: \`${userId}\`）\n現在のロール: ${roleText}`;
     if (!hasHardware && hasUserRoleConfigured) {
-      return `${base}\n※Windows アプリで実機マウスを接続したあとに再度押すと \`DECK USER\` ロールが追加されます。`;
+      return `${base}\n※Windows アプリで実機マウスを接続したあとに再度押すと \`DECK\u00A0USER\` ロールが追加されます。`;
     }
     return base;
   }
   const base = `認証が完了しました（ID: \`${userId}\`）\n付与ロール: ${roleText}`;
   if (!hasHardware && hasUserRoleConfigured) {
-    return `${base}\n※Windows アプリで実機マウスを接続すると \`DECK USER\` ロールも付与されます。`;
+    return `${base}\n※Windows アプリで実機マウスを接続すると \`DECK\u00A0USER\` ロールも付与されます。`;
   }
   return base;
 }
@@ -588,7 +622,8 @@ export async function grantDiscordVerifyRolesForAccount(
   accountId: string,
   discordUserId: string,
   explicitGuildId?: string | null,
-  knownExistingRoleIds?: string[] | null
+  knownExistingRoleIds?: string[] | null,
+  preferredLang: 'ja' | 'en' = 'ja'
 ): Promise<{
   ok: boolean;
   roles: string[];
@@ -599,6 +634,10 @@ export async function grantDiscordVerifyRolesForAccount(
   error?: 'disabled' | 'not_in_guild' | 'role_grant_failed';
 }> {
   const cfg = await loadDiscordVerifyConfig(db);
+  const resolvedChannelId =
+    preferredLang === 'en'
+      ? cfg.enChannelId || cfg.jpChannelId || cfg.channelId
+      : cfg.jpChannelId || cfg.channelId || cfg.enChannelId;
   if (!cfg.enabled) {
     return {
       ok: false,
@@ -606,7 +645,7 @@ export async function grantDiscordVerifyRolesForAccount(
       newlyAddedRoles: [],
       hasHardware: false,
       hasUserRoleConfigured: Boolean(cfg.userRoleId),
-      channelId: cfg.channelId,
+      channelId: resolvedChannelId,
       error: 'disabled',
     };
   }
@@ -726,7 +765,7 @@ export async function grantDiscordVerifyRolesForAccount(
     newlyAddedRoles,
     hasHardware: hasHw,
     hasUserRoleConfigured: Boolean(cfg.userRoleId),
-    channelId: cfg.channelId,
+    channelId: resolvedChannelId,
   };
 }
 
@@ -747,7 +786,29 @@ function ephemeralReply(content: string, components?: unknown[]): Response {
   );
 }
 
-function detectInteractionLang(body: Record<string, any>, panelsCfg?: DiscordCommunityPanelsConfig): 'ja' | 'en' {
+function detectInteractionLang(
+  body: Record<string, any>,
+  panelsCfg?: DiscordCommunityPanelsConfig,
+  verifyCfg?: DiscordVerifyConfig
+): 'ja' | 'en' {
+  const customId = String(body.data?.custom_id ?? '');
+  if (customId.endsWith('_en')) return 'en';
+  if (customId.endsWith('_ja')) return 'ja';
+  const chId = String(body.channel_id ?? '').trim();
+  if (chId) {
+    if (
+      (verifyCfg?.enChannelId && chId === verifyCfg.enChannelId) ||
+      (panelsCfg?.support?.enChannelId && chId === panelsCfg.support.enChannelId)
+    ) {
+      return 'en';
+    }
+    if (
+      (verifyCfg?.jpChannelId && chId === verifyCfg.jpChannelId) ||
+      (panelsCfg?.support?.jpChannelId && chId === panelsCfg.support.jpChannelId)
+    ) {
+      return 'ja';
+    }
+  }
   const memberRoles = Array.isArray(body.member?.roles)
     ? body.member.roles.map((r: unknown) => String(r))
     : [];
@@ -815,8 +876,13 @@ export async function handleDiscordInteraction(
   }
 
   const customId = String(body.data?.custom_id ?? '');
-  const panelsCfg = env.DB ? await loadDiscordCommunityPanelsConfig(env.DB) : undefined;
-  const lang = detectInteractionLang(body, panelsCfg);
+  const [panelsCfg, verifyCfgLoaded] = env.DB
+    ? await Promise.all([
+        loadDiscordCommunityPanelsConfig(env.DB),
+        loadDiscordVerifyConfig(env.DB),
+      ])
+    : [undefined, undefined];
+  const lang = detectInteractionLang(body, panelsCfg, verifyCfgLoaded);
   const isEn = lang === 'en';
   const discordUserId = String(body.member?.user?.id ?? body.user?.id ?? '').trim();
   const guildIdFromBody = String(body.guild_id ?? env.DISCORD_GUILD_ID ?? '').trim();
@@ -855,7 +921,7 @@ export async function handleDiscordInteraction(
     );
   }
 
-  // --- Self-help quick answer buttons ---
+  // --- Legacy self-help quick answer buttons -> redirect concisely to App Guide ---
   if (
     body.type === 3 &&
     (customId === 'md_help_connection' ||
@@ -863,33 +929,20 @@ export async function handleDiscordInteraction(
       customId === 'md_help_account')
   ) {
     const guideUrl = `https://mouse-deck.dr3ko.workers.dev/${isEn ? 'en' : 'jp'}/guide`;
-    const accountUrl = `https://mouse-deck.dr3ko.workers.dev/${isEn ? 'en' : 'jp'}/account`;
-    if (customId === 'md_help_connection') {
-      return ephemeralReply(
-        isEn
-          ? '**Mouse not detected?**\n1. Reconnect your USB receiver or cable directly to a motherboard port.\n2. Close other mouse driver apps that may lock HID access.\n3. Open Collection → Menu → Rescan devices.'
-          : '**マウスが認識されない場合**\n1. レシーバー／ケーブルを PC 背面の USB ポートへ直接挿し直してください。\n2. 他のマウス専用ソフトが起動していれば終了してください。\n3. コレクション画面の「メニュー」から再スキャンを実行してください。',
-        [{ type: 1, components: [{ type: 2, style: 5, label: isEn ? 'App Guide ↗' : 'アプリガイド ↗', url: guideUrl }] }]
-      );
-    }
-    if (customId === 'md_help_battery') {
-      return ephemeralReply(
-        isEn
-          ? '**Battery % & Runtime Estimates**\n• MOUSE DECK learns your real usage pace over time.\n• Keep the app in the system tray to maintain accurate learning.\n• Charge-target alerts (default 80%) can be adjusted in Settings.'
-          : '**バッテリー残量・予測について**\n• MOUSE DECK は普段の使用ペースを学習して残り時間を予測します。\n• トレイ常駐をオンにすると学習が途切れにくくなります。\n• 低残量通知・80% 充電目標通知は「設定」から調整できます。',
-        [{ type: 1, components: [{ type: 2, style: 5, label: isEn ? 'App Guide ↗' : 'アプリガイド ↗', url: guideUrl }] }]
-      );
-    }
     return ephemeralReply(
       isEn
-        ? '**Account & Discord Verification**\n• Sign in with Email, Google, or Discord across Web and App.\n• Unlinking Discord automatically removes server verification roles.\n• App Settings auto-save is opt-in (DPI/buttons/macros stay on mouse memory).'
-        : '**アカウント・Discord 連携について**\n• メール・Google・Discord で Web とアプリを共通利用できます。\n• Discord 連携を解除するとサーバーロール（DECK MEMBER / DECK USER）も自動で解除されます。\n• アプリ設定の自動保存は初期オフです（DPI・ボタン・マクロは本体メモリ保存）。',
-      [{ type: 1, components: [{ type: 2, style: 5, label: isEn ? 'Account Settings ↗' : 'アカウント設定 ↗', url: accountUrl }] }]
+        ? `Please check the App Guide: ${guideUrl}`
+        : `アプリガイドをご確認ください：${guideUrl}`
     );
   }
 
   // --- Support ticket creation button -> open Modal (or verify link if unlinked) ---
-  if (body.type === 3 && customId === 'md_support_create_ticket') {
+  if (
+    body.type === 3 &&
+    (customId === 'md_support_create_ticket' ||
+      customId === 'md_support_create_ticket_ja' ||
+      customId === 'md_support_create_ticket_en')
+  ) {
     if (!env.DB || !discordUserId) {
       return ephemeralReply(
         isEn ? 'Support server is temporarily unavailable.' : '現在サポートサーバーに接続できません。'
@@ -1114,7 +1167,12 @@ export async function handleDiscordInteraction(
   }
 
   // Component button click: role verification
-  if (body.type === 3 && customId === 'md_verify_account') {
+  if (
+    body.type === 3 &&
+    (customId === 'md_verify_account' ||
+      customId === 'md_verify_account_ja' ||
+      customId === 'md_verify_account_en')
+  ) {
     if (!env.DB) {
       return ephemeralReply(
         isEn
@@ -1194,7 +1252,8 @@ export async function handleDiscordInteraction(
       account.id,
       discordUserId,
       guildId,
-      knownExistingRoleIds
+      knownExistingRoleIds,
+      lang
     );
     if (!res.ok) {
       return ephemeralReply(
@@ -1205,7 +1264,7 @@ export async function handleDiscordInteraction(
     }
 
     if (res.newlyAddedRoles.length > 0 && interactionChannelId) {
-      await postDiscordVerifyPublicNotice(env, interactionChannelId, discordUserId, res.newlyAddedRoles);
+      await postDiscordVerifyPublicNotice(env, interactionChannelId, discordUserId, res.newlyAddedRoles, lang);
     }
 
     return ephemeralReply(
@@ -1215,6 +1274,7 @@ export async function handleDiscordInteraction(
         newlyAddedRoles: res.newlyAddedRoles,
         hasHardware: res.hasHardware,
         hasUserRoleConfigured: res.hasUserRoleConfigured,
+        lang,
       })
     );
   }

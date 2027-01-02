@@ -1150,13 +1150,13 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               {t.webLanding.heroSub}
             </p>
 
-            {/* Primary & Secondary CTAs */}
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              {!isMobileOs && (
+            {/* Primary & Secondary CTAs (hidden on mobile OS and mobile widths) */}
+            {!isMobileOs && (
+              <div className="hidden md:flex mt-7 flex-wrap items-center gap-3">
                 <a
                   href={DOWNLOAD_LATEST_URL}
                   data-testid="landing-download-cta"
-                  className="hidden md:inline-flex items-center justify-center gap-2.5 px-6 py-3 bg-[#FF5500] hover:bg-[#ff661a] text-white text-sm font-semibold tracking-tight transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5500]/60"
+                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-none bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-sm font-bold tracking-tight transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5500]/60"
                 >
                   <svg
                     width="15"
@@ -1175,23 +1175,23 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                   </svg>
                   <span>{t.webLanding.downloadPrimary}</span>
                 </a>
-              )}
 
-              <button
-                type="button"
-                data-testid="landing-demo-cta"
-                onClick={onEnterDemo}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-white/[0.16] hover:border-white/35 hover:bg-white/[0.04] text-[#F4F4F6] text-sm font-medium transition-[border-color,background-color,transform] duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none"
-              >
-                <span>{t.webLanding.tryDemoSecondary}</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#A1A1AA]" strokeWidth={1.75} />
-              </button>
-            </div>
+                <button
+                  type="button"
+                  data-testid="landing-demo-cta"
+                  onClick={onEnterDemo}
+                  className="hidden md:inline-flex items-center justify-center gap-2 px-5 py-3 rounded-none bg-[#27272A] hover:bg-[#323236] text-[#F4F4F6] text-sm font-medium transition-[background-color,transform] duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none"
+                >
+                  <span>{t.webLanding.tryDemoSecondary}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#A1A1AA]" strokeWidth={1.75} />
+                </button>
+              </div>
+            )}
 
             {/* Quiet Windows-only notice on mobile viewports / mobile OS */}
             <p
               data-testid="landing-windows-only-notice"
-              className={`${isMobileOs ? 'block' : 'block md:hidden'} mt-3 text-xs text-[#8E8E96]`}
+              className={`${isMobileOs ? 'block' : 'block md:hidden'} mt-5 text-xs text-[#8E8E96]`}
             >
               {lang === 'ja' ? 'Windows でのみ利用できます' : 'Available on Windows only'}
             </p>

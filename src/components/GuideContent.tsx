@@ -172,12 +172,12 @@ export function getGuideSections(lang: Language): GuideSectionMeta[] {
         : 'Sign in with Email, Google, or Discord from the dedicated web or app login screen for app setting auto-save, Web My Collection, and support.',
       points: isJa
         ? [
-            '専用のアカウント設定画面から、通知用メールアドレス・外部連携・2段階認証・バックアップコード・ログイン中の端末を管理できます。Discord 連携を解除すると、公式 Discord サーバーのロール（DECK MEMBER / DECK USER）も自動で解除されます。',
+            'Web のアカウントメニューにある @ユーザーID（またはアプリの設定内「アカウント設定」）から開ける専用のアカウント設定画面で、通知用メールアドレス・外部連携・2段階認証・バックアップコード・ログイン中の端末を管理できます。Discord 連携を解除すると、公式 Discord サーバーのロール（DECK\u00A0MEMBER / DECK\u00A0USER）も自動で解除されます。',
             'アプリ設定の「アプリ設定の自動保存」をオンにすると、常駐・オーバーレイ・通知設定や書き出しプリセットをアカウントへ保存できます。DPI・ボタン・マクロなどマウス本体の設定は本体メモリに保存されます。',
             'Web でマイコレクションの閲覧・画像書き出しやチャット形式のサポートチケットを利用できます。公式 Discord サーバーでは参加時の言語選択（JP / EN）やサーバー内サポートパネルからのチケット作成・セルフヘルプ確認にも対応しています。',
           ]
         : [
-            'Manage your notification email, linked accounts, 2FA, backup codes, and active devices from the dedicated Account Settings screen. Unlinking Discord automatically removes your official Discord server roles (DECK MEMBER / DECK USER).',
+            'Open the dedicated Account Settings screen from your @UserID in the web account menu (or Account Settings inside app Settings) to manage your notification email, linked accounts, 2FA, backup codes, and active devices. Unlinking Discord automatically removes your official Discord server roles (DECK\u00A0MEMBER / DECK\u00A0USER).',
             'Turn on "Auto-save App Settings" in Settings to back up tray, overlay, notification preferences, and export presets for reinstalls or other PCs. Hardware settings such as DPI, buttons, and macros remain on onboard mouse memory.',
             'Browse and export My Collection on the web and use chat-style support tickets. On the official Discord server, you can choose your language on join (JP / EN) and create tickets or check self-help guides from the in-server support panel.',
           ],

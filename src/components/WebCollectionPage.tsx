@@ -365,9 +365,12 @@ export const WebCollectionPage: React.FC<WebCollectionPageProps> = ({
                   e.preventDefault();
                   onOpenContact();
                 }}
-                className="hover:text-[#F4F4F6] transition-colors"
+                className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                {t.webLanding.footerContact}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerContact}
+                  <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+                </span>
               </a>
             )}
             {onOpenCommunity && (
@@ -377,9 +380,12 @@ export const WebCollectionPage: React.FC<WebCollectionPageProps> = ({
                   e.preventDefault();
                   onOpenCommunity();
                 }}
-                className="hover:text-[#F4F4F6] transition-colors"
+                className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                {t.webLanding.footerDiscord}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerDiscord}
+                  <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+                </span>
               </a>
             )}
             {onOpenTerms && (
@@ -389,9 +395,12 @@ export const WebCollectionPage: React.FC<WebCollectionPageProps> = ({
                   e.preventDefault();
                   onOpenTerms();
                 }}
-                className="hover:text-[#F4F4F6] transition-colors"
+                className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                {t.webLanding.footerTerms}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerTerms}
+                  <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+                </span>
               </a>
             )}
             {onOpenPrivacy && (
@@ -401,9 +410,12 @@ export const WebCollectionPage: React.FC<WebCollectionPageProps> = ({
                   e.preventDefault();
                   onOpenPrivacy();
                 }}
-                className="hover:text-[#F4F4F6] transition-colors"
+                className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                {t.webLanding.footerPrivacy}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerPrivacy}
+                  <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+                </span>
               </a>
             )}
           </div>

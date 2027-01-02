@@ -126,6 +126,7 @@ export const AccountProvider: React.FC<{
     setTickets(nextTickets);
     setQuota(nextQuota);
     setPersonalNotifications(nextNotifs);
+    void accountTicketApi.prefetchAccountSecurityData();
   }, []);
 
   const refreshAll = useCallback(async () => {
@@ -139,6 +140,7 @@ export const AccountProvider: React.FC<{
       setUser(session);
       if (session) {
         void syncSignedInAppIdentity(session);
+        void accountTicketApi.prefetchAccountSecurityData();
         setTickets(ticketBundle.tickets);
         setQuota(ticketBundle.quota);
         setPersonalNotifications(nextNotifs);

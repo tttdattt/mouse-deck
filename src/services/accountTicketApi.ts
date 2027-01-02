@@ -28,6 +28,107 @@ const SYNCED_APP_SETTINGS_KEY = 'mouse_deck_synced_app_settings_v1';
 export const EXPORT_PRESETS_STORAGE_KEY = 'mouse_deck_export_presets_v1';
 const TICKETS_KEY = 'mouse_deck_support_tickets_v1';
 const NOTIFS_KEY = 'mouse_deck_personal_notifs_v1';
+const SESSIONS_KEY = 'mouse_deck_account_sessions_v1';
+const SEC_HISTORY_KEY = 'mouse_deck_security_history_v1';
+const SECURITY_CACHE_TTL_MS = 30_000;
+
+let sessionsMemCache: AccountSessionDevice[] | null = null;
+let sessionsCacheAt = 0;
+let sessionsInFlight: Promise<AccountSessionDevice[]> | null = null;
+let historyMemCache: SecurityActivityItem[] | null = null;
+let historyCacheAt = 0;
+let historyInFlight: Promise<SecurityActivityItem[]> | null = null;
+
+function clearSecurityCaches(): void {
+  sessionsMemCache = null;
+  sessionsCacheAt = 0;
+  sessionsInFlight = null;
+  historyMemCache = null;
+  historyCacheAt = 0;
+  historyInFlight = null;
+  try {
+    window.localStorage.removeItem(SESSIONS_KEY);
+    window.localStorage.removeItem(SEC_HISTORY_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+function writeSessionsCache(list: AccountSessionDevice[]): void {
+  sessionsMemCache = list;
+  sessionsCacheAt = Date.now();
+  writeJson(SESSIONS_KEY, list);
+}
+
+function writeHistoryCache(list: SecurityActivityItem[]): void {
+  historyMemCache = list;
+  historyCacheAt = Date.now();
+  writeJson(SEC_HISTORY_KEY, list);
+}
+
+function readSessionsCache(): AccountSessionDevice[] | null {
+  if (sessionsMemCache) return sessionsMemCache;
+  try {
+    const raw = window.localStorage.getItem(SESSIONS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      sessionsMemCache = parsed as AccountSessionDevice[];
+      return sessionsMemCache;
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+function readHistoryCache(): SecurityActivityItem[] | null {
+  if (historyMemCache) return historyMemCache;
+  try {
+    const raw = window.localStorage.getItem(SEC_HISTORY_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      historyMemCache = parsed as SecurityActivityItem[];
+      return historyMemCache;
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+function fetchSessionsRemote(): Promise<AccountSessionDevice[]> {
+  if (sessionsInFlight) return sessionsInFlight;
+  sessionsInFlight = remoteJson<{ sessions: AccountSessionDevice[] }>('/api/auth/sessions')
+    .then((res) => {
+      if (res.ok && Array.isArray(res.data.sessions)) {
+        writeSessionsCache(res.data.sessions);
+        return res.data.sessions;
+      }
+      return readSessionsCache() ?? [];
+    })
+    .finally(() => {
+      sessionsInFlight = null;
+    });
+  return sessionsInFlight;
+}
+
+function fetchHistoryRemote(): Promise<SecurityActivityItem[]> {
+  if (historyInFlight) return historyInFlight;
+  historyInFlight = remoteJson<{ items: SecurityActivityItem[] }>('/api/auth/security-history')
+    .then((res) => {
+      if (res.ok && Array.isArray(res.data.items)) {
+        writeHistoryCache(res.data.items);
+        return res.data.items;
+      }
+      return readHistoryCache() ?? [];
+    })
+    .finally(() => {
+      historyInFlight = null;
+    });
+  return historyInFlight;
+}
 
 export const CLOUD_SAFE_SETTING_KEYS = [
   'lowBatteryNotify',
@@ -481,6 +582,7 @@ export const accountTicketApi = {
           if (tok && isTauriRuntime()) void invoke('set_account_session_token', { token: tok }).catch(() => {});
         } else {
           try { window.localStorage.removeItem(SESSION_KEY); } catch { /* ignore */ }
+          clearSecurityCaches();
         }
         return res.data.user;
       }
@@ -705,6 +807,7 @@ export const accountTicketApi = {
     } catch {
       // ignore
     }
+    clearSecurityCaches();
   },
 
   async reauthenticate(verification: {
@@ -798,6 +901,7 @@ export const accountTicketApi = {
     });
     if (res.ok && res.data.user) {
       writeJson(SESSION_KEY, res.data.user);
+      historyCacheAt = 0;
       return { user: res.data.user };
     }
     return { error: (!res.ok ? res.error : undefined) || 'link_failed' };
@@ -827,6 +931,7 @@ export const accountTicketApi = {
     });
     if (res.ok && res.data.user) {
       writeJson(SESSION_KEY, res.data.user);
+      historyCacheAt = 0;
       return { user: res.data.user };
     }
     return { error: (!res.ok ? res.error : undefined) || 'unlink_failed' };
@@ -843,6 +948,8 @@ export const accountTicketApi = {
     });
     if (res.ok && res.data.user) {
       writeJson(SESSION_KEY, res.data.user);
+      sessionsCacheAt = 0;
+      historyCacheAt = 0;
       return { user: res.data.user };
     }
     return {
@@ -861,6 +968,7 @@ export const accountTicketApi = {
     });
     if (res.ok && res.data.user) {
       writeJson(SESSION_KEY, res.data.user);
+      historyCacheAt = 0;
       return { user: res.data.user };
     }
     return { error: (!res.ok ? res.error : undefined) || 'invalid_verification' };
@@ -893,33 +1001,64 @@ export const accountTicketApi = {
     });
     if (res.ok) {
       if (res.data.user) writeJson(SESSION_KEY, res.data.user);
+      historyCacheAt = 0;
       return { codes: res.data.codes ?? [], user: res.data.user };
     }
     return { codes: [] };
   },
 
+  invalidateAccountSecurityCache(): void {
+    clearSecurityCaches();
+  },
+
+  async prefetchAccountSecurityData(): Promise<void> {
+    if (isDemoRoute()) return;
+    await Promise.allSettled([fetchSessionsRemote(), fetchHistoryRemote()]);
+  },
+
   async listSessions(): Promise<AccountSessionDevice[]> {
-    const res = await remoteJson<{ sessions: AccountSessionDevice[] }>('/api/auth/sessions');
-    return res.ok && Array.isArray(res.data.sessions) ? res.data.sessions : [];
+    const cached = readSessionsCache();
+    if (cached) {
+      if (Date.now() - sessionsCacheAt >= SECURITY_CACHE_TTL_MS) {
+        void fetchSessionsRemote();
+      }
+      return cached;
+    }
+    return fetchSessionsRemote();
   },
 
   async revokeSession(sessionId: string): Promise<AccountSessionDevice[]> {
     const res = await remoteJson<{ sessions: AccountSessionDevice[] }>(`/api/auth/sessions/${encodeURIComponent(sessionId)}`, {
       method: 'DELETE',
     });
-    return res.ok && Array.isArray(res.data.sessions) ? res.data.sessions : [];
+    if (res.ok && Array.isArray(res.data.sessions)) {
+      writeSessionsCache(res.data.sessions);
+      return res.data.sessions;
+    }
+    return readSessionsCache() ?? [];
   },
 
   async revokeOtherSessions(): Promise<AccountSessionDevice[]> {
     const res = await remoteJson<{ sessions: AccountSessionDevice[] }>('/api/auth/sessions/revoke-others', {
       method: 'POST',
     });
-    return res.ok && Array.isArray(res.data.sessions) ? res.data.sessions : [];
+    if (res.ok && Array.isArray(res.data.sessions)) {
+      writeSessionsCache(res.data.sessions);
+      historyCacheAt = 0;
+      return res.data.sessions;
+    }
+    return readSessionsCache() ?? [];
   },
 
   async listSecurityHistory(): Promise<SecurityActivityItem[]> {
-    const res = await remoteJson<{ items: SecurityActivityItem[] }>('/api/auth/security-history');
-    return res.ok && Array.isArray(res.data.items) ? res.data.items : [];
+    const cached = readHistoryCache();
+    if (cached) {
+      if (Date.now() - historyCacheAt >= SECURITY_CACHE_TTL_MS) {
+        void fetchHistoryRemote();
+      }
+      return cached;
+    }
+    return fetchHistoryRemote();
   },
 
   async resetPasswordWithCode(
@@ -976,6 +1115,7 @@ export const accountTicketApi = {
     } catch {
       // ignore
     }
+    clearSecurityCaches();
   },
 
   getCachedSession(): AccountUser | null {

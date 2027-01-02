@@ -4,6 +4,12 @@ import { ChevronDown } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useAccount } from '../context/AccountContext';
 import { getUserDisplayLabel } from '../services/accountTicketApi';
+import {
+  HEADER_HOVER_MENU_OPEN_EVENT,
+  MENU_HIDE_DELAY_MS,
+  MENU_SHOW_DELAY_MS,
+  notifyHeaderHoverMenuOpened,
+} from '../constants/menuTiming';
 
 export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdPrefix = 'account-menu' }) => {
   const { lang } = useI18n();
@@ -19,37 +25,95 @@ export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdP
   } = useAccount();
 
   const [open, setOpen] = useState(false);
+  const openRef = useRef(false);
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const openTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const menuSourceId = `account-menu-${testIdPrefix}`;
 
-  const clearTimer = useCallback(() => {
+  const clearOpenTimer = useCallback(() => {
+    if (openTimerRef.current !== null) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+  }, []);
+
+  const clearCloseTimer = useCallback(() => {
     if (closeTimerRef.current !== null) {
       window.clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
   }, []);
 
-  const scheduleClose = useCallback(() => {
-    clearTimer();
+  const clearAllTimers = useCallback(() => {
+    clearOpenTimer();
+    clearCloseTimer();
+  }, [clearOpenTimer, clearCloseTimer]);
+
+  const closeImmediately = useCallback(() => {
+    clearAllTimers();
+    openRef.current = false;
+    setOpen(false);
+  }, [clearAllTimers]);
+
+  const handleHoverEnter = useCallback(() => {
+    clearCloseTimer();
+    if (openRef.current) {
+      clearOpenTimer();
+      return;
+    }
+    if (openTimerRef.current !== null) return;
+    openTimerRef.current = window.setTimeout(() => {
+      openTimerRef.current = null;
+      openRef.current = true;
+      setOpen(true);
+      notifyHeaderHoverMenuOpened(menuSourceId);
+    }, MENU_SHOW_DELAY_MS);
+  }, [clearCloseTimer, clearOpenTimer, menuSourceId]);
+
+  const handleHoverLeave = useCallback(() => {
+    clearOpenTimer();
+    if (!openRef.current) return;
+    clearCloseTimer();
     closeTimerRef.current = window.setTimeout(() => {
       closeTimerRef.current = null;
+      openRef.current = false;
       setOpen(false);
-    }, 120);
-  }, [clearTimer]);
+    }, MENU_HIDE_DELAY_MS);
+  }, [clearOpenTimer, clearCloseTimer]);
 
   useEffect(() => {
-    return () => clearTimer();
-  }, [clearTimer]);
+    return () => clearAllTimers();
+  }, [clearAllTimers]);
 
   useEffect(() => {
-    if (!open) return;
+    const handleSiblingMenuOpen = (e: Event) => {
+      const sourceId = (e as CustomEvent<{ sourceId?: string }>).detail?.sourceId;
+      if (sourceId && sourceId !== menuSourceId) {
+        closeImmediately();
+      }
+    };
+    window.addEventListener(HEADER_HOVER_MENU_OPEN_EVENT, handleSiblingMenuOpen);
+    return () => {
+      window.removeEventListener(HEADER_HOVER_MENU_OPEN_EVENT, handleSiblingMenuOpen);
+    };
+  }, [closeImmediately, menuSourceId]);
+
+  useEffect(() => {
     const onPointerDown = (e: MouseEvent) => {
+      if (!openRef.current && openTimerRef.current === null && closeTimerRef.current === null) {
+        return;
+      }
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-        setOpen(false);
+        closeImmediately();
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key !== 'Escape') return;
+      if (!openRef.current && openTimerRef.current === null && closeTimerRef.current === null) {
+        return;
+      }
+      closeImmediately();
     };
     document.addEventListener('mousedown', onPointerDown);
     window.addEventListener('keydown', onKeyDown);
@@ -57,7 +121,7 @@ export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdP
       document.removeEventListener('mousedown', onPointerDown);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [open]);
+  }, [closeImmediately]);
 
   if (!user) {
     return (
@@ -90,7 +154,7 @@ export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdP
       id: 'collection',
       label: isJa ? 'マイコレクション' : 'My Collection',
       onClick: () => {
-        setOpen(false);
+        closeImmediately();
         openCollectionView();
       },
     },
@@ -99,23 +163,15 @@ export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdP
       label: isJa ? 'マイチケット' : 'My Tickets',
       badgeCount: unreadTicketCount,
       onClick: () => {
-        setOpen(false);
+        closeImmediately();
         openTicketsView(null);
-      },
-    },
-    {
-      id: 'settings',
-      label: isJa ? '設定' : 'Settings',
-      onClick: () => {
-        setOpen(false);
-        openAccountSettings('settings');
       },
     },
     {
       id: 'logout',
       label: isJa ? 'ログアウト' : 'Sign Out',
       onClick: () => {
-        setOpen(false);
+        closeImmediately();
         void logout();
       },
       danger: true,
@@ -126,11 +182,8 @@ export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdP
     <div
       ref={wrapRef}
       className="relative"
-      onMouseEnter={() => {
-        clearTimer();
-        setOpen(true);
-      }}
-      onMouseLeave={scheduleClose}
+      onMouseEnter={handleHoverEnter}
+      onMouseLeave={handleHoverLeave}
     >
       <button
         type="button"
@@ -138,8 +191,13 @@ export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdP
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => {
-          clearTimer();
-          setOpen((prev) => !prev);
+          clearAllTimers();
+          const nextOpen = !openRef.current;
+          openRef.current = nextOpen;
+          setOpen(nextOpen);
+          if (nextOpen) {
+            notifyHeaderHoverMenuOpened(menuSourceId);
+          }
         }}
         className={`inline-flex items-center gap-1 sm:gap-1.5 py-1 text-[11px] sm:text-[13px] font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer max-w-[104px] sm:max-w-[168px] focus-visible:outline-none focus-visible:text-[#FF5500] ${
           open ? 'text-[#F4F4F6]' : 'text-[#D4D4D8] hover:text-[#F4F4F6]'
@@ -169,18 +227,33 @@ export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdP
             key="account-menu-dropdown"
             role="menu"
             data-testid={`${testIdPrefix}-dropdown`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            initial={{ opacity: 0, pointerEvents: 'none' }}
+            animate={{ opacity: 1, pointerEvents: 'auto' }}
+            exit={{ opacity: 0, pointerEvents: 'none' }}
             transition={{ duration: 0.14, ease: 'easeOut' }}
-            onMouseEnter={clearTimer}
-            onMouseLeave={scheduleClose}
+            onMouseEnter={clearCloseTimer}
             className="absolute right-0 top-full pt-2 z-50"
           >
-            <div className="min-w-[172px] bg-[#16161A] border border-white/[0.08] py-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.65)] flex flex-col">
-              <div className="px-4 py-1.5 border-b border-white/[0.06] mb-1">
+            <div className="min-w-[184px] bg-[#16161A] border border-white/[0.08] py-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.65)] flex flex-col">
+              <div className="px-4 py-1.5 border-b border-white/[0.06] mb-1 flex items-baseline gap-2 min-w-0">
                 <div className="text-xs font-semibold text-[#F4F4F6] truncate">{label}</div>
-                <div className="text-xs text-[#8E8E96] truncate">@{user.userId}</div>
+                <button
+                  type="button"
+                  data-testid={`${testIdPrefix}-userid-link`}
+                  onClick={() => {
+                    closeImmediately();
+                    openAccountSettings('account');
+                  }}
+                  className="group/id shrink-0 text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+                >
+                  <span className="relative inline-block pb-0.5">
+                    @{user.userId}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/id:scale-x-100 group-focus-visible/id:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80"
+                    />
+                  </span>
+                </button>
               </div>
               {actions.map((item, idx) => (
                 <motion.button

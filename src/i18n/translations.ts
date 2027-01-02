@@ -2993,12 +2993,12 @@ export const translations: Record<Language, Translations> = {
       section3LicenseTitle: '利用許諾・オープンソースライセンス',
       section3LicenseBody:
         '本ソフトウェアは個人利用において無料でご利用いただけます。ソースコードの閲覧・改変・再配布等の条件は、GitHub リポジトリに掲載されているオープンソースライセンスに準拠します。',
-      section3AccountTitle: 'MOUSE DECK アカウントとクラウド同期の範囲',
+      section3AccountTitle: 'MOUSE\u00A0DECK アカウントとクラウド同期の範囲',
       section3AccountIntro:
-        'Web とデスクトップアプリで共通利用できる MOUSE DECK アカウント（任意作成）では、以下の機能およびルールが適用されます。',
+        'Web とデスクトップアプリで共通利用できる MOUSE\u00A0DECK アカウント（任意作成）では、以下の機能およびルールが適用されます。',
       section3AccountItems: [
         'ログインとセキュリティ：Web の専用ログインページ（/jp/login・/en/login）およびアプリ内の専用ログイン画面から、メールアドレス（6桁認証コード、任意のパスワード・パスワードレスログイン、メール2段階認証、30日間信頼済みデバイス、バックアップコード）または Google / Discord 連携でログインできます。',
-        'マイコレクション・通知・Discord ロール：ログイン中は登録済みマウスと実機接続による認証状態（VERIFIED）を Web マイコレクション閲覧・画像書き出しに同期し、お知らせ／サポート通知設定の同期および公式 Discord サーバーのロール認証（DECK MEMBER / DECK USER）を利用できます。アカウント設定から Discord 連携を解除すると、公式 Discord サーバーのロールも自動で解除されます。',
+        'マイコレクション・通知・Discord ロール：ログイン中は登録済みマウスと実機接続による認証状態（VERIFIED）を Web マイコレクション閲覧・画像書き出しに同期し、お知らせ／サポート通知設定の同期および公式 Discord サーバーのロール認証（DECK\u00A0MEMBER / DECK\u00A0USER）を利用できます。アカウント設定から Discord 連携を解除すると、公式 Discord サーバーのロールも自動で解除されます。',
         'アプリ設定の自動保存（初期オフ・任意）：設定からオンにした場合のみ、トレイ・オーバーレイ・通知などのアプリ設定および画像書き出しマイプリセットをアカウントへ同期します。マウスの DPI・ボタン割り当て・マクロ等のハードウェア設定は同期対象外です。',
         '匿名 ID の統合とアカウント削除：ログイン時にデスクトップアプリの匿名識別 ID はアカウントへ統合のうえ破棄され、ログアウト時には新しい匿名 ID へ切り替わります。アカウント削除の実行後は7日間の復旧猶予期間（再ログインで復元可）を経て個人情報を完全削除します。',
       ],
@@ -3052,12 +3052,12 @@ export const translations: Record<Language, Translations> = {
         'ファームウェアバージョン、アプリバージョン、OS 大区分（Windows 10 / 11 等）',
         '起動・終了時の匿名ハートビート（全体オンライン／オフライン集計）および HID 通信エラー回数',
       ],
-      section1AccountTitle: 'MOUSE DECK アカウント・マイコレクション・アプリ設定の自動保存',
+      section1AccountTitle: 'MOUSE\u00A0DECK アカウント・マイコレクション・アプリ設定の自動保存',
       section1AccountBody:
         '任意でアカウントを作成・ログインした場合、認証・セキュリティ保護・マイコレクション閲覧・設定同期のために以下の情報を保存します。',
       section1AccountItems: [
         'アカウントとセキュリティ情報：Web の専用ログインページ（/jp/login・/en/login）およびアプリの専用ログイン画面を通じた認証に必要なメールアドレス、ハッシュ化パスワード、2段階認証・パスワードレス・30日間信頼済みデバイス・バックアップコード、ログイン中デバイス一覧とセキュリティ履歴、Google / Discord の OAuth 連携識別子、ユーザー ID・表示名、停止・異議申し立て履歴',
-        'マイコレクションと通知設定：登録済みマウスと実機接続の認証状態（VERIFIED）、言語設定、通知設定（アプリ・メール・Discord DM）、および公式 Discord サーバーのロール認証（DECK MEMBER / DECK USER）。Discord 連携を解除すると、公式 Discord サーバーのロールも自動で解除されます。',
+        'マイコレクションと通知設定：登録済みマウスと実機接続の認証状態（VERIFIED）、言語設定、通知設定（アプリ・メール・Discord DM）、および公式 Discord サーバーのロール認証（DECK\u00A0MEMBER / DECK\u00A0USER）。Discord 連携を解除すると、公式 Discord サーバーのロールも自動で解除されます。',
         'アプリ設定の自動保存（初期オフ・任意）：設定でオンにした場合のみ、トレイ・オーバーレイ・通知などのアプリ設定および画像書き出しマイプリセットをアカウントへ同期します。オフのあいだは端末内およびブラウザのみに保存されます。',
       ],
       section1SupportWebTitle: 'サポートチケットおよび公式サイトの匿名ダウンロード統計',
@@ -3087,7 +3087,7 @@ export const translations: Record<Language, Translations> = {
       ],
       section2LocalTitle: 'アカウント削除（7日間の猶予期間）と端末内データ',
       section2LocalParagraphs: [
-        'MOUSE DECK アカウントは、Web の専用ページ「アカウント設定」またはアプリ内の「設定 ＞ アカウント設定」からいつでも削除を予約できます。削除操作から7日間は復旧猶予期間となり、期間内に再ログインすることで復元できます。7日間が経過すると、メールアドレス・パスワード情報・外部連携トークン・同期済みコレクションや設定・ログインセッション等の個人情報は完全に削除されます（統計データおよび過去のサポート対応履歴は、個人を特定できない匿名化した状態で保持されます）。',
+        'MOUSE\u00A0DECK アカウントは、Web のアカウントメニュー（@ユーザーID）から開ける専用ページ「アカウント設定」またはアプリの設定内「アカウント設定」からいつでも削除を予約できます。削除操作から7日間は復旧猶予期間となり、期間内に再ログインすることで復元できます。7日間が経過すると、メールアドレス・パスワード情報・外部連携トークン・同期済みコレクションや設定・ログインセッション等の個人情報は完全に削除されます（統計データおよび過去のサポート対応履歴は、個人を特定できない匿名化した状態で保持されます）。',
         'マウスの本体プロファイル、ボタン割り当て・マクロ、バッテリー学習ログ、および「アプリ設定の自動保存」がオフのあいだのアプリ設定・書き出しマイプリセットは、利用者の PC 内にのみ保存されます。',
       ],
       section2LocalDeleteTitle: 'ローカルデータの削除方法',
@@ -3117,7 +3117,7 @@ export const translations: Record<Language, Translations> = {
         {
           service: 'Google / Discord OAuth・Discord 連携・メール配信',
           purpose:
-            '利用者が選択した外部アカウントでのログイン連携、Discord DM 通知・公式サーバーロール認証（DECK MEMBER / DECK USER）、および mousedeck.app@gmail.com からの認証コード・アカウント復旧・チケット更新通知メール送信',
+            '利用者が選択した外部アカウントでのログイン連携、Discord DM 通知・公式サーバーロール認証（DECK\u00A0MEMBER / DECK\u00A0USER）、および mousedeck.app@gmail.com からの認証コード・アカウント復旧・チケット更新通知メール送信',
         },
       ],
       section4Heading: 'ポリシーの変更・お問い合わせ',
@@ -4762,12 +4762,12 @@ export const translations: Record<Language, Translations> = {
       section3LicenseTitle: 'License & Open-Source Terms',
       section3LicenseBody:
         'The Software is free for personal use. Terms for viewing, modifying, and redistributing source code are governed by the open-source license published in our GitHub repository.',
-      section3AccountTitle: 'MOUSE DECK Account & Cloud Sync Scope',
+      section3AccountTitle: 'MOUSE\u00A0DECK Account & Cloud Sync Scope',
       section3AccountIntro:
-        'The optional MOUSE DECK Account shared across the desktop app and website operates under the following scope:',
+        'The optional MOUSE\u00A0DECK Account shared across the desktop app and website operates under the following scope:',
       section3AccountItems: [
         'Sign-In & Security: Sign in from the dedicated web login pages (/jp/login, /en/login) or the dedicated app login screen via Email (6-digit code, optional password, passwordless sign-in, email 2FA, 30-day trusted devices, backup codes) or Google / Discord OAuth.',
-        'My Collection, Notifications & Discord Roles: Signed-in accounts sync registered mice and hardware-verified (VERIFIED) status for Web My Collection viewing and export, sync notification preferences, and support official Discord server roles (DECK MEMBER / DECK USER). Unlinking Discord in Account Settings automatically removes those server roles.',
+        'My Collection, Notifications & Discord Roles: Signed-in accounts sync registered mice and hardware-verified (VERIFIED) status for Web My Collection viewing and export, sync notification preferences, and support official Discord server roles (DECK\u00A0MEMBER / DECK\u00A0USER). Unlinking Discord in Account Settings automatically removes those server roles.',
         'App Settings Auto-Save (optional, off by default): Only when enabled in Settings, syncs app preferences (tray, overlay, notifications) and image export presets to your account. Mouse hardware settings such as DPI, button bindings, and macros are excluded.',
         'Anonymous ID & Account Deletion: On sign-in, the desktop app\'s anonymous ID is merged into your account and discarded (and rotated to a fresh random ID on sign-out). Requested account deletions enter a 7-day grace period (restorable by signing back in) before personal data is permanently removed.',
       ],
@@ -4821,12 +4821,12 @@ export const translations: Record<Language, Translations> = {
         'Firmware version, app version, and major OS category (e.g., Windows 10 / 11)',
         'Anonymous launch and exit heartbeats (for aggregate online/offline counts) and HID communication error counts',
       ],
-      section1AccountTitle: 'MOUSE DECK Account, My Collection & App Settings Auto-Save',
+      section1AccountTitle: 'MOUSE\u00A0DECK Account, My Collection & App Settings Auto-Save',
       section1AccountBody:
-        'When you voluntarily create and sign in to a MOUSE DECK Account, we store the following information for authentication, security, collection viewing, and optional sync:',
+        'When you voluntarily create and sign in to a MOUSE\u00A0DECK Account, we store the following information for authentication, security, collection viewing, and optional sync:',
       section1AccountItems: [
         'Account & Security: Information used for authentication on the dedicated web login pages (/jp/login, /en/login) and app login screen, including your email address, hashed password, 2FA, passwordless login, 30-day trusted devices, backup code hashes, active sessions and security history, linked Google / Discord OAuth identifiers, User ID and display name, and suspension or appeal records.',
-        'My Collection & Notifications: Registered mice and hardware-connected VERIFIED status for Web My Collection and image export, synced language and notification settings (app, email, Discord DM), and official Discord server roles (DECK MEMBER / DECK USER). Unlinking Discord automatically removes those server roles.',
+        'My Collection & Notifications: Registered mice and hardware-connected VERIFIED status for Web My Collection and image export, synced language and notification settings (app, email, Discord DM), and official Discord server roles (DECK\u00A0MEMBER / DECK\u00A0USER). Unlinking Discord automatically removes those server roles.',
         'App Settings Auto-Save (optional, off by default): Only when enabled in Settings, syncs app preferences (tray, overlay, notifications) and image export presets to your account. While turned off, these remain strictly on your local PC or browser.',
       ],
       section1SupportWebTitle: 'Support Tickets & Anonymous Website Download Stats',
@@ -4856,7 +4856,7 @@ export const translations: Record<Language, Translations> = {
       ],
       section2LocalTitle: 'Account Deletion (7-Day Grace Period) & On-Device Data',
       section2LocalParagraphs: [
-        'You may request deletion of your MOUSE DECK Account anytime from the dedicated Account Settings page on the web or Settings › Account Settings in the app. Scheduled deletions enter a 7-day grace period during which signing back in restores your account; after 7 days, personal data including your email address, password hash, OAuth tokens, synced collection and settings, and active sessions is permanently removed, while anonymized statistics and support records are retained for service integrity and abuse prevention.',
+        'You may request deletion of your MOUSE\u00A0DECK Account anytime from the dedicated Account Settings page (via your @UserID in the web account menu) or Account Settings inside app Settings. Scheduled deletions enter a 7-day grace period during which signing back in restores your account; after 7 days, personal data including your email address, password hash, OAuth tokens, synced collection and settings, and active sessions is permanently removed, while anonymized statistics and support records are retained for service integrity and abuse prevention.',
         'Mouse hardware profiles, button bindings, macros, battery learning logs, and (while App Settings Auto-Save is off) app preferences and export presets stay exclusively on your local PC.',
       ],
       section2LocalDeleteTitle: 'How to Delete Local Data',
@@ -4886,7 +4886,7 @@ export const translations: Record<Language, Translations> = {
         {
           service: 'Google / Discord OAuth, Discord Integration & Email Delivery',
           purpose:
-            'Optional third-party sign-in authentication, optional Discord DM ticket notifications and official server verification roles (DECK MEMBER / DECK USER), and automated verification, recovery, and ticket emails sent from mousedeck.app@gmail.com',
+            'Optional third-party sign-in authentication, optional Discord DM ticket notifications and official server verification roles (DECK\u00A0MEMBER / DECK\u00A0USER), and automated verification, recovery, and ticket emails sent from mousedeck.app@gmail.com',
         },
       ],
       section4Heading: 'Policy Changes & Contact',

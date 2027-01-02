@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Plus } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
 import { isTauriRuntime } from '../services/mouseApi';
@@ -28,6 +28,11 @@ export interface WebTicketsPageProps {
   offlineCount?: number | null;
 }
 
+const FOOTER_LINK_CLASS =
+  'group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]';
+const FOOTER_UNDERLINE_CLASS =
+  'pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80';
+
 export const WebTicketsPage: React.FC<WebTicketsPageProps> = ({
   mode = 'web',
   initialTicketId = null,
@@ -53,6 +58,19 @@ export const WebTicketsPage: React.FC<WebTicketsPageProps> = ({
   const isAppMode = mode === 'app';
   const { user, tickets, openAuthModal } = useAccount();
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(
+    () => initialTicketId ?? null
+  );
+
+  useEffect(() => {
+    if (initialTicketId) {
+      setSelectedTicketId(initialTicketId);
+    }
+  }, [initialTicketId]);
+
+  const hasActiveTicket = Boolean(
+    selectedTicketId && tickets.some((ticket) => ticket.id === selectedTicketId)
+  );
 
   const resolvedDiagnosticsPreview =
     appDiagnosticsText?.trim() ||
@@ -69,40 +87,63 @@ export const WebTicketsPage: React.FC<WebTicketsPageProps> = ({
         type="button"
         data-testid="web-tickets-login-btn"
         onClick={() => openAuthModal('login')}
-        className="px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
+        className="px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold rounded-none active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-none"
       >
         {isJa ? 'ログイン' : 'Sign In'}
       </button>
     </div>
   ) : (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/[0.08] pb-5">
-        <div className="flex items-baseline gap-2.5">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#F4F4F6]">
-            {isJa ? 'マイチケット' : 'My Tickets'}
-          </h1>
-          <span className="text-sm font-semibold tabular-nums text-[#71717A]">
-            ({tickets.length})
-          </span>
+    <div className={hasActiveTicket ? 'space-y-3' : 'space-y-6'}>
+      {hasActiveTicket ? (
+        <div className="flex items-center">
+          <button
+            type="button"
+            data-testid="ticket-back-to-list-btn"
+            onClick={() => setSelectedTicketId(null)}
+            className="group/back inline-flex items-center gap-1.5 py-1 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} aria-hidden="true" />
+            <span className="relative inline-block pb-0.5">
+              {isJa ? 'チケット一覧に戻る' : 'Back to Tickets'}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/back:scale-x-100 group-focus-visible/back:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80"
+              />
+            </span>
+          </button>
         </div>
+      ) : (
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/[0.08] pb-5">
+          <div className="flex items-baseline gap-2.5">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#F4F4F6]">
+              {isJa ? 'マイチケット' : 'My Tickets'}
+            </h1>
+            <span className="text-sm font-semibold tabular-nums text-[#71717A]">
+              ({tickets.length})
+            </span>
+          </div>
 
-        <button
-          type="button"
-          data-testid="tickets-page-new-btn"
-          onClick={() => setCreateModalOpen(true)}
-          className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer self-start sm:self-auto shrink-0 whitespace-nowrap"
-        >
-          <Plus className="w-3.5 h-3.5" strokeWidth={2.3} aria-hidden="true" />
-          <span>{isJa ? '新しいチケットを作成' : 'New Ticket'}</span>
-        </button>
-      </div>
+          <button
+            type="button"
+            data-testid="tickets-page-new-btn"
+            onClick={() => setCreateModalOpen(true)}
+            className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold rounded-none active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer self-start sm:self-auto shrink-0 whitespace-nowrap focus-visible:outline-none"
+          >
+            <Plus className="w-3.5 h-3.5" strokeWidth={2.3} aria-hidden="true" />
+            <span>{isJa ? '新しいチケットを作成' : 'New Ticket'}</span>
+          </button>
+        </div>
+      )}
 
       <SupportTicketWorkspace
         initialTicketId={initialTicketId}
+        selectedTicketId={selectedTicketId}
+        onSelectedTicketIdChange={setSelectedTicketId}
         diagnosticsPreviewText={resolvedDiagnosticsPreview}
         createModalOpen={createModalOpen}
         onCreateModalOpenChange={setCreateModalOpen}
         hideHeaderBar
+        hideBackButtonInChat
       />
     </div>
   );
@@ -119,15 +160,25 @@ export const WebTicketsPage: React.FC<WebTicketsPageProps> = ({
               type="button"
               data-testid="app-tickets-back-btn"
               onClick={() => onBack?.()}
-              className="inline-flex items-center gap-2 py-1 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+              className="group/back inline-flex items-center gap-2 py-1 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
               <ArrowLeft className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>{isJa ? '戻る' : 'Back'}</span>
+              <span className="relative inline-block pb-0.5">
+                {isJa ? '戻る' : 'Back'}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/back:scale-x-100 group-focus-visible/back:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80"
+                />
+              </span>
             </button>
           </div>
         </header>
 
-        <main className="flex-1 w-full px-5 sm:px-8 lg:px-10 xl:px-12 pt-8 pb-16">
+        <main
+          className={`flex-1 w-full px-5 sm:px-8 lg:px-10 xl:px-12 ${
+            hasActiveTicket ? 'pt-4 pb-8' : 'pt-8 pb-16'
+          }`}
+        >
           {content}
         </main>
       </div>
@@ -155,7 +206,11 @@ export const WebTicketsPage: React.FC<WebTicketsPageProps> = ({
         offlineCount={offlineCount}
       />
 
-      <main className="flex-1 w-full px-5 sm:px-8 lg:px-10 xl:px-12 pt-10 lg:pt-14 pb-20">
+      <main
+        className={`flex-1 w-full px-5 sm:px-8 lg:px-10 xl:px-12 ${
+          hasActiveTicket ? 'pt-4 lg:pt-5 pb-10' : 'pt-10 lg:pt-14 pb-20'
+        }`}
+      >
         {content}
       </main>
 
@@ -168,7 +223,7 @@ export const WebTicketsPage: React.FC<WebTicketsPageProps> = ({
             placement="top"
             testId="web-footer-presence"
           />
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#8E8E96]">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
             {onOpenContact && (
               <a
                 href={`${prefix}/contact`}
@@ -176,9 +231,12 @@ export const WebTicketsPage: React.FC<WebTicketsPageProps> = ({
                   e.preventDefault();
                   onOpenContact();
                 }}
-                className="hover:text-[#F4F4F6] transition-colors"
+                className={FOOTER_LINK_CLASS}
               >
-                {t.webLanding.footerContact}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerContact}
+                  <span aria-hidden="true" className={FOOTER_UNDERLINE_CLASS} />
+                </span>
               </a>
             )}
             {onOpenCommunity && (
@@ -188,9 +246,12 @@ export const WebTicketsPage: React.FC<WebTicketsPageProps> = ({
                   e.preventDefault();
                   onOpenCommunity();
                 }}
-                className="hover:text-[#F4F4F6] transition-colors"
+                className={FOOTER_LINK_CLASS}
               >
-                {t.webLanding.footerDiscord}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerDiscord}
+                  <span aria-hidden="true" className={FOOTER_UNDERLINE_CLASS} />
+                </span>
               </a>
             )}
             {onOpenTerms && (
@@ -200,9 +261,12 @@ export const WebTicketsPage: React.FC<WebTicketsPageProps> = ({
                   e.preventDefault();
                   onOpenTerms();
                 }}
-                className="hover:text-[#F4F4F6] transition-colors"
+                className={FOOTER_LINK_CLASS}
               >
-                {t.webLanding.footerTerms}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerTerms}
+                  <span aria-hidden="true" className={FOOTER_UNDERLINE_CLASS} />
+                </span>
               </a>
             )}
             {onOpenPrivacy && (
@@ -212,9 +276,12 @@ export const WebTicketsPage: React.FC<WebTicketsPageProps> = ({
                   e.preventDefault();
                   onOpenPrivacy();
                 }}
-                className="hover:text-[#F4F4F6] transition-colors"
+                className={FOOTER_LINK_CLASS}
               >
-                {t.webLanding.footerPrivacy}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerPrivacy}
+                  <span aria-hidden="true" className={FOOTER_UNDERLINE_CLASS} />
+                </span>
               </a>
             )}
           </div>

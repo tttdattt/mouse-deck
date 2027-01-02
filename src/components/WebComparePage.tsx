@@ -30,6 +30,7 @@ import {
   extractConnectivityModes,
   normalizeFlatPresetsMap,
 } from '../utils/expandDevices';
+import { MENU_HIDE_DELAY_MS, MENU_SHOW_DELAY_MS } from '../constants/menuTiming';
 
 export interface WebComparePageProps {
   mode?: 'web' | 'app';
@@ -1012,6 +1013,123 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
   const [quickSeed, setQuickSeed] = useState<number>(0);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [hoveredSilhouetteUid, setHoveredSilhouetteUid] = useState<string | null>(null);
+  const openSilhouetteUidRef = useRef<string | null>(null);
+  const silhouetteOpenTimerRef = useRef<number | null>(null);
+  const silhouettePendingUidRef = useRef<string | null>(null);
+  const silhouetteCloseTimerRef = useRef<number | null>(null);
+  const silhouetteWrapRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+
+  const clearSilhouetteOpenTimer = useCallback(() => {
+    if (silhouetteOpenTimerRef.current !== null) {
+      window.clearTimeout(silhouetteOpenTimerRef.current);
+      silhouetteOpenTimerRef.current = null;
+    }
+    silhouettePendingUidRef.current = null;
+  }, []);
+
+  const clearSilhouetteCloseTimer = useCallback(() => {
+    if (silhouetteCloseTimerRef.current !== null) {
+      window.clearTimeout(silhouetteCloseTimerRef.current);
+      silhouetteCloseTimerRef.current = null;
+    }
+  }, []);
+
+  const clearAllSilhouetteTimers = useCallback(() => {
+    clearSilhouetteOpenTimer();
+    clearSilhouetteCloseTimer();
+  }, [clearSilhouetteOpenTimer, clearSilhouetteCloseTimer]);
+
+  const closeSilhouetteMenuImmediately = useCallback(() => {
+    clearAllSilhouetteTimers();
+    openSilhouetteUidRef.current = null;
+    setHoveredSilhouetteUid(null);
+  }, [clearAllSilhouetteTimers]);
+
+  const handleSilhouetteHoverEnter = useCallback(
+    (uid: string) => {
+      clearSilhouetteCloseTimer();
+      if (openSilhouetteUidRef.current === uid) {
+        clearSilhouetteOpenTimer();
+        return;
+      }
+      if (silhouettePendingUidRef.current === uid && silhouetteOpenTimerRef.current !== null) {
+        return;
+      }
+      clearSilhouetteOpenTimer();
+      silhouettePendingUidRef.current = uid;
+      silhouetteOpenTimerRef.current = window.setTimeout(() => {
+        silhouetteOpenTimerRef.current = null;
+        silhouettePendingUidRef.current = null;
+        openSilhouetteUidRef.current = uid;
+        setHoveredSilhouetteUid(uid);
+      }, MENU_SHOW_DELAY_MS);
+    },
+    [clearSilhouetteCloseTimer, clearSilhouetteOpenTimer]
+  );
+
+  const handleSilhouetteHoverLeave = useCallback(
+    (uid: string) => {
+      if (silhouettePendingUidRef.current === uid) {
+        clearSilhouetteOpenTimer();
+      }
+      if (openSilhouetteUidRef.current === null) return;
+      clearSilhouetteCloseTimer();
+      silhouetteCloseTimerRef.current = window.setTimeout(() => {
+        silhouetteCloseTimerRef.current = null;
+        openSilhouetteUidRef.current = null;
+        setHoveredSilhouetteUid(null);
+      }, MENU_HIDE_DELAY_MS);
+    },
+    [clearSilhouetteOpenTimer, clearSilhouetteCloseTimer]
+  );
+
+  useEffect(() => {
+    return () => {
+      clearAllSilhouetteTimers();
+    };
+  }, [clearAllSilhouetteTimers]);
+
+  useEffect(() => {
+    const handlePointerDown = (e: MouseEvent) => {
+      if (
+        openSilhouetteUidRef.current === null &&
+        silhouetteOpenTimerRef.current === null &&
+        silhouetteCloseTimerRef.current === null
+      ) {
+        return;
+      }
+      const target = e.target as Node;
+      for (const el of silhouetteWrapRefs.current.values()) {
+        if (el.contains(target)) return;
+      }
+      closeSilhouetteMenuImmediately();
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (
+        openSilhouetteUidRef.current === null &&
+        silhouetteOpenTimerRef.current === null &&
+        silhouetteCloseTimerRef.current === null
+      ) {
+        return;
+      }
+      closeSilhouetteMenuImmediately();
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [closeSilhouetteMenuImmediately]);
+
+  useEffect(() => {
+    const activeUid = openSilhouetteUidRef.current;
+    if (activeUid && !slots.some((s) => s.uid === activeUid)) {
+      closeSilhouetteMenuImmediately();
+    }
+  }, [slots, closeSilhouetteMenuImmediately]);
+
   const [showDiffOnly, setShowDiffOnly] = useState<boolean>(false);
   const [activeLayerDrag, setActiveLayerDrag] = useState<ActiveLayerDrag | null>(null);
   const activeLayerDragRef = useRef<ActiveLayerDrag | null>(null);
@@ -2213,22 +2331,32 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                           <div className="flex items-center justify-between gap-4">
                             <div className="inline-flex items-center gap-3 shrink-0">
                               <div
+                                ref={(el) => {
+                                  if (el) {
+                                    silhouetteWrapRefs.current.set(slot.uid, el);
+                                  } else {
+                                    silhouetteWrapRefs.current.delete(slot.uid);
+                                  }
+                                }}
                                 className="relative inline-flex items-center"
-                                onMouseEnter={() => setHoveredSilhouetteUid(slot.uid)}
-                                onMouseLeave={() =>
-                                  setHoveredSilhouetteUid((cur) =>
-                                    cur === slot.uid ? null : cur
-                                  )
-                                }
+                                onMouseEnter={() => handleSilhouetteHoverEnter(slot.uid)}
+                                onMouseLeave={() => handleSilhouetteHoverLeave(slot.uid)}
                               >
                                 <button
                                   type="button"
+                                  aria-haspopup="menu"
+                                  aria-expanded={hoveredSilhouetteUid === slot.uid}
                                   data-testid={`compare-mode-silhouette-${dev.id}`}
-                                  onClick={() =>
+                                  onClick={() => {
+                                    clearAllSilhouetteTimers();
                                     handleUpdateSlot(slot.uid, {
                                       renderMode: slot.lastSilhouetteMode,
-                                    })
-                                  }
+                                    });
+                                    const nextUid =
+                                      openSilhouetteUidRef.current === slot.uid ? null : slot.uid;
+                                    openSilhouetteUidRef.current = nextUid;
+                                    setHoveredSilhouetteUid(nextUid);
+                                  }}
                                   className={`pb-0.5 text-xs leading-none transition-colors cursor-pointer border-b ${
                                     slot.renderMode !== 'original'
                                       ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
@@ -2242,11 +2370,13 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                                   {hoveredSilhouetteUid === slot.uid && (
                                     <motion.div
                                       key={`compare-sil-menu-${slot.uid}`}
+                                      role="menu"
                                       data-testid={`compare-silhouette-menu-${dev.id}`}
-                                      initial={{ opacity: 0 }}
-                                      animate={{ opacity: 1 }}
-                                      exit={{ opacity: 0 }}
+                                      initial={{ opacity: 0, pointerEvents: 'none' }}
+                                      animate={{ opacity: 1, pointerEvents: 'auto' }}
+                                      exit={{ opacity: 0, pointerEvents: 'none' }}
                                       transition={{ duration: 0.14, ease: 'easeOut' }}
+                                      onMouseEnter={clearSilhouetteCloseTimer}
                                       className="absolute left-0 top-full pt-1.5 z-30"
                                     >
                                       <div className="bg-[#16161A]/95 backdrop-blur-md shadow-[0_12px_28px_rgba(0,0,0,0.65)] py-1.5 px-3 min-w-[92px] flex flex-col gap-0.5">
@@ -2263,6 +2393,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                                             <motion.button
                                               key={styleOpt.id}
                                               type="button"
+                                              role="menuitem"
                                               data-testid={`compare-silhouette-opt-${styleOpt.id}-${dev.id}`}
                                               initial={{ opacity: 0, y: -6 }}
                                               animate={{ opacity: 1, y: 0 }}
@@ -2272,12 +2403,13 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                                                 delay: optIdx * 0.028,
                                                 ease: 'easeOut',
                                               }}
-                                              onClick={() =>
+                                              onClick={() => {
+                                                closeSilhouetteMenuImmediately();
                                                 handleUpdateSlot(slot.uid, {
                                                   renderMode: styleOpt.id,
                                                   lastSilhouetteMode: styleOpt.id,
-                                                })
-                                              }
+                                                });
+                                              }}
                                               className={`group/item py-1 text-left text-xs whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none ${
                                                 isActiveStyle
                                                   ? 'text-[#FF5500] font-semibold'

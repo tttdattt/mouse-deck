@@ -34,12 +34,16 @@ const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export interface SupportTicketWorkspaceProps {
   initialTicketId?: string | null;
+  selectedTicketId?: string | null;
+  onSelectedTicketIdChange?: (ticketId: string | null) => void;
   diagnosticsPreviewText: string;
   /** Controlled create modal trigger when header lives in WebTicketsPage */
   createModalOpen?: boolean;
   onCreateModalOpenChange?: (open: boolean) => void;
   /** Hide the workspace's own top bar when the parent page already renders the title + New Ticket CTA */
   hideHeaderBar?: boolean;
+  /** Hide the Back to Tickets button inside the chat header when parent renders it above the chat */
+  hideBackButtonInChat?: boolean;
 }
 
 function formatDateTime(iso: string, isJa: boolean): string {
@@ -56,29 +60,50 @@ function formatDateTime(iso: string, isJa: boolean): string {
   }
 }
 
+function formatMonthDayTime(msOrIso: number | string, isJa: boolean): string | null {
+  const ms = typeof msOrIso === 'number' ? msOrIso : new Date(msOrIso).getTime();
+  if (!Number.isFinite(ms)) return null;
+  const d = new Date(ms);
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  if (isJa) {
+    return `${d.getMonth() + 1}月${d.getDate()}日 ${hh}:${mm}`;
+  }
+  const monthLabel = new Intl.DateTimeFormat('en-US', { month: 'short' }).format(d);
+  return `${monthLabel} ${d.getDate()}, ${hh}:${mm}`;
+}
+
+function sanitizeSystemEventLabel(label: string): string {
+  return label
+    .replace(/[（(]\s*7日間再開可\s*[）)]/g, '')
+    .replace(/[（(]\s*reopenable\s+for\s+7\s+days\s*[）)]/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 function formatReopenDeadlineNotice(resolvedAtIso: string, isJa: boolean): string | null {
   const resolvedMs = new Date(resolvedAtIso).getTime();
   if (!Number.isFinite(resolvedMs)) return null;
-  const deadlineMs = resolvedMs + REOPEN_WINDOW_MS;
-  if (Date.now() > deadlineMs) return null;
+  const formatted = formatMonthDayTime(resolvedMs + REOPEN_WINDOW_MS, isJa);
+  if (!formatted) return null;
+  return isJa ? `${formatted} まで再開可能` : `Reopenable until ${formatted}`;
+}
 
-  const d = new Date(deadlineMs);
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-
-  if (isJa) {
-    return `${d.getMonth() + 1}月${d.getDate()}日 ${hh}:${mm} まではチケットを再開することができます`;
-  }
-  const monthLabel = new Intl.DateTimeFormat('en-US', { month: 'short' }).format(d);
-  return `You can reopen this ticket until ${monthLabel} ${d.getDate()}, ${hh}:${mm}`;
+function formatClosedDateTimeLabel(resolvedAtIso: string, isJa: boolean): string | null {
+  const formatted = formatMonthDayTime(resolvedAtIso, isJa);
+  if (!formatted) return null;
+  return isJa ? `${formatted} にクローズ` : `Closed ${formatted}`;
 }
 
 export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
   initialTicketId = null,
+  selectedTicketId: controlledSelectedTicketId,
+  onSelectedTicketIdChange,
   diagnosticsPreviewText,
   createModalOpen: controlledCreateModalOpen,
   onCreateModalOpenChange,
   hideHeaderBar = false,
+  hideBackButtonInChat = false,
 }) => {
   const { lang } = useI18n();
   const isJa = lang === 'ja';
@@ -91,9 +116,24 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
     markTicketRead,
   } = useAccount();
 
-  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(
+  const [uncontrolledSelectedTicketId, setUncontrolledSelectedTicketId] = useState<string | null>(
     () => initialTicketId ?? null
   );
+  const isSelectedControlled = controlledSelectedTicketId !== undefined;
+  const selectedTicketId = isSelectedControlled
+    ? controlledSelectedTicketId
+    : uncontrolledSelectedTicketId;
+  const setSelectedTicketId = useCallback(
+    (next: string | null) => {
+      if (isSelectedControlled) {
+        onSelectedTicketIdChange?.(next);
+      } else {
+        setUncontrolledSelectedTicketId(next);
+      }
+    },
+    [isSelectedControlled, onSelectedTicketIdChange]
+  );
+
   const [pendingOpenTicket, setPendingOpenTicket] = useState<SupportTicket | null>(null);
   const [uncontrolledCreateOpen, setUncontrolledCreateOpen] = useState(false);
 
@@ -309,7 +349,14 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
   };
 
   const submitReply = async () => {
-    if (!activeTicket || (!replyBody.trim() && replyAttachments.length === 0) || replyBusy) return;
+    if (
+      !activeTicket ||
+      computeEffectiveTicketStatus(activeTicket) !== 'open' ||
+      (!replyBody.trim() && replyAttachments.length === 0) ||
+      replyBusy
+    ) {
+      return;
+    }
     setReplyError(null);
     setReplyBusy(true);
     try {
@@ -414,37 +461,54 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                 transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
                 className="border border-white/[0.09] bg-[#141417]/75 overflow-hidden divide-y divide-white/[0.08]"
               >
-                {tickets.map((ticket) => (
-                  <button
-                    key={ticket.id}
-                    type="button"
-                    data-testid={`ticket-row-${ticket.id}`}
-                    onClick={() => setPendingOpenTicket(ticket)}
-                    className="group/ticket relative w-full px-5 py-4 text-left transition-colors duration-150 cursor-pointer hover:bg-white/[0.03]"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="relative inline-block pb-0.5 text-sm font-semibold tabular-nums text-[#F4F4F6]">
-                        {ticket.id}
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left bg-[#F4F4F6]/80 scale-x-0 group-hover/ticket:scale-x-100 transition-transform duration-200 ease-out"
-                        />
-                      </span>
+                {tickets.map((ticket) => {
+                  const eff = computeEffectiveTicketStatus(ticket);
+                  const closedLabel =
+                    (eff === 'resolved_reopenable' || eff === 'resolved_final') && ticket.resolvedAt
+                      ? formatClosedDateTimeLabel(ticket.resolvedAt, isJa)
+                      : null;
 
-                      <div className="flex items-center gap-2.5 shrink-0">
-                        <span className="text-xs tabular-nums text-[#8E8E96]">
-                          {formatDateTime(ticket.updatedAt, isJa)}
+                  return (
+                    <button
+                      key={ticket.id}
+                      type="button"
+                      data-testid={`ticket-row-${ticket.id}`}
+                      onClick={() => setPendingOpenTicket(ticket)}
+                      className="group/ticket relative w-full px-5 py-4 text-left transition-colors duration-150 cursor-pointer hover:bg-white/[0.03]"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="relative inline-block pb-0.5 text-sm font-semibold tabular-nums text-[#F4F4F6]">
+                          {ticket.id}
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left bg-[#F4F4F6]/80 scale-x-0 group-hover/ticket:scale-x-100 transition-transform duration-200 ease-out"
+                          />
                         </span>
-                        {ticket.unreadByUser && (
-                          <span className="w-2 h-2 rounded-full bg-[#FF5500]" aria-label="Unread" />
-                        )}
-                        {renderStatusDot(ticket)}
-                      </div>
-                    </div>
 
-                    <div className="mt-1.5 text-sm text-[#D4D4D8] truncate">{ticket.subject}</div>
-                  </button>
-                ))}
+                        <div className="flex items-center gap-2.5 shrink-0">
+                          {closedLabel ? (
+                            <span
+                              data-testid={`ticket-row-closed-${ticket.id}`}
+                              className="text-xs tabular-nums text-[#8E8E96]"
+                            >
+                              {closedLabel}
+                            </span>
+                          ) : (
+                            <span className="text-xs tabular-nums text-[#8E8E96]">
+                              {formatDateTime(ticket.updatedAt, isJa)}
+                            </span>
+                          )}
+                          {ticket.unreadByUser && (
+                            <span className="w-2 h-2 rounded-full bg-[#FF5500]" aria-label="Unread" />
+                          )}
+                          {renderStatusDot(ticket)}
+                        </div>
+                      </div>
+
+                      <div className="mt-1.5 text-sm text-[#D4D4D8] truncate">{ticket.subject}</div>
+                    </button>
+                  );
+                })}
               </motion.div>
             ) : (
               /* DEDICATED FULL-WIDTH CHAT VIEW */
@@ -455,92 +519,165 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 14 }}
                 transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-                className="border border-white/[0.09] bg-[#141417]/75 flex flex-col min-w-0 h-[640px] max-h-[76vh] overflow-hidden"
+                className="border border-white/[0.09] bg-[#141417]/75 flex flex-col min-w-0 h-[calc(100vh-190px)] min-h-[520px] overflow-hidden"
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => {
                   e.preventDefault();
                   if (e.dataTransfer.files?.length && activeTicket) {
                     const eff = computeEffectiveTicketStatus(activeTicket);
-                    if (eff !== 'resolved_final') {
+                    if (eff === 'open') {
                       void handleAddReplyFiles(e.dataTransfer.files);
                     }
                   }
                 }}
               >
-                {/* Chat Header: Top-left Back to Tickets, no X close button, no status badge */}
+                {/* Chat Header */}
                 <div className="px-5 py-3.5 border-b border-white/[0.08] bg-[#141417] shrink-0 space-y-2">
-                  <div className="flex items-center justify-between gap-4">
-                    <button
-                      type="button"
-                      data-testid="ticket-back-to-list-btn"
-                      onClick={handleBackToList}
-                      className="inline-flex items-center gap-1.5 py-0.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 cursor-pointer whitespace-nowrap"
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} />
-                      <span>{isJa ? 'チケット一覧に戻る' : 'Back to Tickets'}</span>
-                    </button>
+                  {!hideBackButtonInChat ? (
+                    <>
+                      <div className="flex items-center justify-between gap-4">
+                        <button
+                          type="button"
+                          data-testid="ticket-back-to-list-btn"
+                          onClick={handleBackToList}
+                          className="group/back inline-flex items-center gap-1.5 py-0.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+                        >
+                          <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} />
+                          <span className="relative inline-block pb-0.5">
+                            {isJa ? 'チケット一覧に戻る' : 'Back to Tickets'}
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/back:scale-x-100 group-focus-visible/back:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80"
+                            />
+                          </span>
+                        </button>
 
-                    <div className="flex items-center gap-4 shrink-0">
-                      {activeTicket.diagnosticsText && (
-                        <div ref={diagPopoverRef} className="relative shrink-0">
+                        <div className="flex items-center gap-4 shrink-0">
+                          {activeTicket.diagnosticsText && (
+                            <div ref={diagPopoverRef} className="relative shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => setDiagPopoverOpen((prev) => !prev)}
+                                className="text-xs text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer select-none"
+                              >
+                                {isJa ? '診断情報' : 'Diagnostics'}
+                              </button>
+                              <AnimatePresence>
+                                {diagPopoverOpen && (
+                                  <motion.div
+                                    initial={{ opacity: 0, y: -4 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -4 }}
+                                    transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                                    className="absolute right-0 top-6 z-20 w-[320px] sm:w-[400px] max-w-[85vw] p-3 bg-[#0C0C0E] border border-white/[0.12] shadow-2xl"
+                                  >
+                                    <pre className="text-xs font-mono text-[#A1A1AA] overflow-x-auto whitespace-pre-wrap max-h-48">
+                                      {activeTicket.diagnosticsText}
+                                    </pre>
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
+                            </div>
+                          )}
+
                           <button
                             type="button"
-                            onClick={() => setDiagPopoverOpen((prev) => !prev)}
-                            className="text-xs text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer select-none"
+                            data-testid="ticket-save-transcript-btn"
+                            onClick={() => handleSaveTranscript(activeTicket)}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer whitespace-nowrap"
                           >
-                            {isJa ? '診断情報' : 'Diagnostics'}
+                            <Download className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
+                            <span>{isJa ? '履歴を保存' : 'Save Log'}</span>
                           </button>
-                          <AnimatePresence>
-                            {diagPopoverOpen && (
-                              <motion.div
-                                initial={{ opacity: 0, y: -4 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -4 }}
-                                transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                                className="absolute right-0 top-6 z-20 w-[320px] sm:w-[400px] max-w-[85vw] p-3 bg-[#0C0C0E] border border-white/[0.12] shadow-2xl"
-                              >
-                                <pre className="text-xs font-mono text-[#A1A1AA] overflow-x-auto whitespace-pre-wrap max-h-48">
-                                  {activeTicket.diagnosticsText}
-                                </pre>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
                         </div>
-                      )}
+                      </div>
 
-                      <button
-                        type="button"
-                        data-testid="ticket-save-transcript-btn"
-                        onClick={() => handleSaveTranscript(activeTicket)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                        <Download className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
-                        <span>{isJa ? '履歴を保存' : 'Save Log'}</span>
-                      </button>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-sm font-semibold tabular-nums text-[#F4F4F6] shrink-0">
+                          {activeTicket.id}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={isJa ? 'チケット番号をコピー' : 'Copy ticket ID'}
+                          onClick={() => void handleCopyTicketId(activeTicket.id)}
+                          className="p-0.5 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer shrink-0"
+                        >
+                          {copiedId === activeTicket.id ? (
+                            <Check className="w-3.5 h-3.5 text-[#22C55E]" strokeWidth={2.2} />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" strokeWidth={1.75} />
+                          )}
+                        </button>
+                        <span className="text-[#52525B] shrink-0">·</span>
+                        <h3 className="text-sm font-semibold text-[#E4E4E7] truncate">
+                          {activeTicket.subject}
+                        </h3>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-sm font-semibold tabular-nums text-[#F4F4F6] shrink-0">
+                          {activeTicket.id}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={isJa ? 'チケット番号をコピー' : 'Copy ticket ID'}
+                          onClick={() => void handleCopyTicketId(activeTicket.id)}
+                          className="p-0.5 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer shrink-0"
+                        >
+                          {copiedId === activeTicket.id ? (
+                            <Check className="w-3.5 h-3.5 text-[#22C55E]" strokeWidth={2.2} />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" strokeWidth={1.75} />
+                          )}
+                        </button>
+                        <span className="text-[#52525B] shrink-0">·</span>
+                        <h3 className="text-sm font-semibold text-[#E4E4E7] truncate">
+                          {activeTicket.subject}
+                        </h3>
+                      </div>
+
+                      <div className="flex items-center gap-4 shrink-0">
+                        {activeTicket.diagnosticsText && (
+                          <div ref={diagPopoverRef} className="relative shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => setDiagPopoverOpen((prev) => !prev)}
+                              className="text-xs text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer select-none"
+                            >
+                              {isJa ? '診断情報' : 'Diagnostics'}
+                            </button>
+                            <AnimatePresence>
+                              {diagPopoverOpen && (
+                                <motion.div
+                                  initial={{ opacity: 0, y: -4 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  exit={{ opacity: 0, y: -4 }}
+                                  transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                                  className="absolute right-0 top-6 z-20 w-[320px] sm:w-[400px] max-w-[85vw] p-3 bg-[#0C0C0E] border border-white/[0.12] shadow-2xl"
+                                >
+                                  <pre className="text-xs font-mono text-[#A1A1AA] overflow-x-auto whitespace-pre-wrap max-h-48">
+                                    {activeTicket.diagnosticsText}
+                                  </pre>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </div>
+                        )}
+
+                        <button
+                          type="button"
+                          data-testid="ticket-save-transcript-btn"
+                          onClick={() => handleSaveTranscript(activeTicket)}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          <Download className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
+                          <span>{isJa ? '履歴を保存' : 'Save Log'}</span>
+                        </button>
+                      </div>
                     </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-sm font-semibold tabular-nums text-[#F4F4F6] shrink-0">
-                      {activeTicket.id}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={isJa ? 'チケット番号をコピー' : 'Copy ticket ID'}
-                      onClick={() => void handleCopyTicketId(activeTicket.id)}
-                      className="p-0.5 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer shrink-0"
-                    >
-                      {copiedId === activeTicket.id ? (
-                        <Check className="w-3.5 h-3.5 text-[#22C55E]" strokeWidth={2.2} />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5" strokeWidth={1.75} />
-                      )}
-                    </button>
-                    <span className="text-[#52525B] shrink-0">·</span>
-                    <h3 className="text-sm font-semibold text-[#E4E4E7] truncate">
-                      {activeTicket.subject}
-                    </h3>
-                  </div>
+                  )}
                 </div>
 
                 {/* Chat Message Area */}
@@ -552,6 +689,9 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                     if (item.kind === 'event') {
                       const isResolvedEvent =
                         item.data.kind === 'user_resolved' || item.data.kind === 'auto_resolved';
+                      const cleanedLabel = sanitizeSystemEventLabel(
+                        isJa ? item.data.labelJa : item.data.labelEn
+                      );
                       const reopenNotice = isResolvedEvent
                         ? formatReopenDeadlineNotice(item.data.createdAt, isJa)
                         : null;
@@ -561,7 +701,7 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                           <div className="flex items-center gap-3 text-xs text-[#8E8E96]">
                             <span className="h-px flex-1 bg-white/[0.06]" />
                             <span className="whitespace-nowrap">
-                              {isJa ? item.data.labelJa : item.data.labelEn} ·{' '}
+                              {cleanedLabel} ·{' '}
                               <span className="tabular-nums">
                                 {formatDateTime(item.data.createdAt, isJa)}
                               </span>
@@ -686,26 +826,43 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                 {/* Bottom Chat Input Bar */}
                 {(() => {
                   const eff = computeEffectiveTicketStatus(activeTicket);
-                  if (eff === 'resolved_final') {
-                    return (
-                      <div className="px-5 py-3.5 border-t border-white/[0.08] bg-[#141417] text-xs text-[#A1A1AA] shrink-0">
-                        {isJa ? '解決済み（完了）' : 'Resolved (Closed)'}
-                      </div>
-                    );
-                  }
+                  const isClosed = eff !== 'open';
 
                   return (
                     <form
                       onSubmit={handleSendReply}
-                      className="px-4 py-3 border-t border-white/[0.08] bg-[#141417] space-y-2.5 shrink-0"
+                      className="px-4 py-3.5 border-t border-white/[0.08] bg-[#141417] space-y-3 shrink-0"
                     >
-                      {replyError && (
+                      {eff === 'resolved_reopenable' && (
+                        <div className="flex justify-center pt-0.5 pb-1">
+                          <button
+                            type="button"
+                            data-testid="ticket-reopen-btn"
+                            onClick={() => void reopenTicket(activeTicket.id)}
+                            className="inline-flex items-center justify-center gap-2 bg-[#FF5500] hover:bg-[#FF661A] active:scale-[0.97] text-[#09090B] font-bold px-8 py-3 text-sm rounded-none transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-none"
+                          >
+                            <RotateCcw className="w-4 h-4 shrink-0" strokeWidth={2.2} />
+                            <span>{isJa ? 'チケットを再開する' : 'Reopen Ticket'}</span>
+                          </button>
+                        </div>
+                      )}
+
+                      {eff === 'resolved_final' && (
+                        <p
+                          data-testid="ticket-closed-final-notice"
+                          className="text-center text-xs text-[#8E8E96] py-0.5"
+                        >
+                          {isJa ? 'クローズ済み（再開不可）' : 'Closed (cannot be reopened)'}
+                        </p>
+                      )}
+
+                      {replyError && !isClosed && (
                         <p className="text-xs text-[#EF4444]" data-testid="ticket-reply-error">
                           {replyError}
                         </p>
                       )}
 
-                      {replyAttachments.length > 0 && (
+                      {!isClosed && replyAttachments.length > 0 && (
                         <div className="flex flex-wrap items-center gap-2">
                           {replyAttachments.map((att) => (
                             <div
@@ -735,7 +892,11 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                         </div>
                       )}
 
-                      <div className="flex items-end gap-2.5">
+                      <div
+                        className={`flex items-end gap-2.5 transition-opacity duration-150 ${
+                          isClosed ? 'opacity-40 pointer-events-none select-none' : ''
+                        }`}
+                      >
                         {/* Left + Button with Upload Image Popover */}
                         <div ref={replyPlusRef} className="relative shrink-0">
                           <input
@@ -743,6 +904,7 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                             type="file"
                             accept="image/*"
                             multiple
+                            disabled={isClosed}
                             className="hidden"
                             onChange={(e) => {
                               if (e.target.files?.length) {
@@ -754,7 +916,7 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                           <button
                             type="button"
                             data-testid="ticket-reply-plus-btn"
-                            disabled={replyAttachments.length >= MAX_ATTACHMENTS}
+                            disabled={isClosed || replyAttachments.length >= MAX_ATTACHMENTS}
                             aria-label={isJa ? '添付' : 'Attach'}
                             onClick={() => setReplyPlusOpen((prev) => !prev)}
                             className="w-9 h-9 flex items-center justify-center text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-white/[0.06] disabled:opacity-35 transition-colors cursor-pointer disabled:cursor-not-allowed"
@@ -763,7 +925,7 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                           </button>
 
                           <AnimatePresence>
-                            {replyPlusOpen && (
+                            {!isClosed && replyPlusOpen && (
                               <motion.div
                                 initial={{ opacity: 0, scale: 0.97, y: 4 }}
                                 animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -794,20 +956,23 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                         {/* Center Textarea (Enter = newline, Ctrl/Cmd+Enter = send) */}
                         <textarea
                           rows={2}
+                          disabled={isClosed}
                           data-testid="ticket-reply-textarea"
                           value={replyBody}
                           onChange={(e) => {
                             setReplyBody(e.target.value);
                             if (replyError) setReplyError(null);
                           }}
-                          onPaste={(e) => void handlePasteReplyImages(e)}
+                          onPaste={(e) => {
+                            if (!isClosed) void handlePasteReplyImages(e);
+                          }}
                           onKeyDown={(e) => {
-                            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                            if (!isClosed && (e.ctrlKey || e.metaKey) && e.key === 'Enter') {
                               e.preventDefault();
                               void submitReply();
                             }
                           }}
-                          className="flex-1 min-w-0 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] px-3 py-2 text-sm text-[#F4F4F6] focus:outline-none transition-colors resize-none leading-relaxed"
+                          className="flex-1 min-w-0 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] px-3 py-2 text-sm text-[#F4F4F6] focus:outline-none transition-colors resize-none leading-relaxed disabled:cursor-not-allowed"
                         />
 
                         {/* Right Send Button */}
@@ -815,19 +980,21 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                           type="submit"
                           data-testid="ticket-reply-submit"
                           disabled={
-                            replyBusy || (!replyBody.trim() && replyAttachments.length === 0)
+                            isClosed ||
+                            replyBusy ||
+                            (!replyBody.trim() && replyAttachments.length === 0)
                           }
                           aria-label={isJa ? '送信' : 'Send'}
-                          className="h-9 px-3.5 bg-[#FF5500] hover:bg-[#FF661A] active:scale-[0.97] disabled:opacity-40 text-[#09090B] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-[background-color,transform] duration-150 cursor-pointer disabled:cursor-not-allowed shrink-0"
+                          className="h-9 px-3.5 bg-[#FF5500] hover:bg-[#FF661A] rounded-none active:scale-[0.97] disabled:opacity-40 text-[#09090B] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-[background-color,transform] duration-150 cursor-pointer disabled:cursor-not-allowed shrink-0"
                         >
                           <Send className="w-3.5 h-3.5" strokeWidth={2} />
                           <span>{isJa ? '送信' : 'Send'}</span>
                         </button>
                       </div>
 
-                      {/* Quiet Status Action Row */}
-                      <div className="flex items-center justify-end gap-4 pt-0.5">
-                        {eff === 'open' && (
+                      {/* Quiet Status Action Row (only while open) */}
+                      {eff === 'open' && (
+                        <div className="flex items-center justify-end gap-4 pt-0.5">
                           <button
                             type="button"
                             data-testid="ticket-mark-resolved-btn"
@@ -836,19 +1003,8 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                           >
                             {isJa ? '解決しました' : 'Mark as Resolved'}
                           </button>
-                        )}
-                        {eff === 'resolved_reopenable' && (
-                          <button
-                            type="button"
-                            data-testid="ticket-reopen-btn"
-                            onClick={() => void reopenTicket(activeTicket.id)}
-                            className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
-                          >
-                            <RotateCcw className="w-3 h-3" strokeWidth={1.85} />
-                            <span>{isJa ? 'チケットを再開する' : 'Reopen Ticket'}</span>
-                          </button>
-                        )}
-                      </div>
+                        </div>
+                      )}
                     </form>
                   );
                 })()}

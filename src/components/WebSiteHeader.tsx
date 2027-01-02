@@ -5,6 +5,12 @@ import { Language, useI18n } from '../i18n';
 import { BrandLockup } from './BrandLockup';
 import { AccountMenuButton } from './AccountMenuButton';
 import { useAccount } from '../context/AccountContext';
+import {
+  HEADER_HOVER_MENU_OPEN_EVENT,
+  MENU_HIDE_DELAY_MS,
+  MENU_SHOW_DELAY_MS,
+  notifyHeaderHoverMenuOpened,
+} from '../constants/menuTiming';
 
 export type WebHeaderActivePage =
   | 'landing'
@@ -63,8 +69,11 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
   const webUnreadBellCount = user ? unreadPersonalCount + unreadTicketCount : 0;
   const webUnreadBellLabel = webUnreadBellCount > 99 ? '99+' : String(webUnreadBellCount);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuOpenRef = useRef(false);
   const menuWrapperRef = useRef<HTMLDivElement | null>(null);
+  const openTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const menuSourceId = 'web-site-header-menu';
 
   const prefix = lang === 'ja' ? '/jp' : '/en';
   const homeHref = prefix;
@@ -73,6 +82,13 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
   const compareHref = `${prefix}/compare`;
   const guideHref = `${prefix}/guide`;
 
+  const clearOpenTimer = useCallback(() => {
+    if (openTimerRef.current !== null) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+  }, []);
+
   const clearCloseTimer = useCallback(() => {
     if (closeTimerRef.current !== null) {
       window.clearTimeout(closeTimerRef.current);
@@ -80,36 +96,85 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
     }
   }, []);
 
-  const handleOpenMenu = useCallback(() => {
+  const clearAllTimers = useCallback(() => {
+    clearOpenTimer();
     clearCloseTimer();
-    setMenuOpen(true);
-  }, [clearCloseTimer]);
+  }, [clearOpenTimer, clearCloseTimer]);
 
-  const handleScheduleCloseMenu = useCallback(() => {
+  const closeMenuImmediately = useCallback(() => {
+    clearAllTimers();
+    menuOpenRef.current = false;
+    setMenuOpen(false);
+  }, [clearAllTimers]);
+
+  const handleHoverEnterMenu = useCallback(() => {
+    clearCloseTimer();
+    if (menuOpenRef.current) {
+      clearOpenTimer();
+      return;
+    }
+    if (openTimerRef.current !== null) return;
+    openTimerRef.current = window.setTimeout(() => {
+      openTimerRef.current = null;
+      menuOpenRef.current = true;
+      setMenuOpen(true);
+      notifyHeaderHoverMenuOpened(menuSourceId);
+    }, MENU_SHOW_DELAY_MS);
+  }, [clearCloseTimer, clearOpenTimer]);
+
+  const handleHoverLeaveMenu = useCallback(() => {
+    clearOpenTimer();
+    if (!menuOpenRef.current) return;
     clearCloseTimer();
     closeTimerRef.current = window.setTimeout(() => {
       closeTimerRef.current = null;
+      menuOpenRef.current = false;
       setMenuOpen(false);
-    }, 120);
-  }, [clearCloseTimer]);
+    }, MENU_HIDE_DELAY_MS);
+  }, [clearOpenTimer, clearCloseTimer]);
 
   useEffect(() => {
     return () => {
-      clearCloseTimer();
+      clearAllTimers();
     };
-  }, [clearCloseTimer]);
+  }, [clearAllTimers]);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    const handleSiblingMenuOpen = (e: Event) => {
+      const sourceId = (e as CustomEvent<{ sourceId?: string }>).detail?.sourceId;
+      if (sourceId && sourceId !== menuSourceId) {
+        closeMenuImmediately();
+      }
+    };
+    window.addEventListener(HEADER_HOVER_MENU_OPEN_EVENT, handleSiblingMenuOpen);
+    return () => {
+      window.removeEventListener(HEADER_HOVER_MENU_OPEN_EVENT, handleSiblingMenuOpen);
+    };
+  }, [closeMenuImmediately]);
+
+  useEffect(() => {
     const handlePointerDown = (e: MouseEvent) => {
+      if (
+        !menuOpenRef.current &&
+        openTimerRef.current === null &&
+        closeTimerRef.current === null
+      ) {
+        return;
+      }
       if (menuWrapperRef.current && !menuWrapperRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
+        closeMenuImmediately();
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setMenuOpen(false);
+      if (e.key !== 'Escape') return;
+      if (
+        !menuOpenRef.current &&
+        openTimerRef.current === null &&
+        closeTimerRef.current === null
+      ) {
+        return;
       }
+      closeMenuImmediately();
     };
     document.addEventListener('mousedown', handlePointerDown);
     window.addEventListener('keydown', handleKeyDown);
@@ -117,7 +182,7 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
       document.removeEventListener('mousedown', handlePointerDown);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [menuOpen]);
+  }, [closeMenuImmediately]);
 
   const handleChangeLang = useCallback(
     (nextLang: Language) => {
@@ -132,13 +197,13 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
 
   const interceptClick = useCallback(
     (handler?: () => void) => (e: React.MouseEvent<HTMLAnchorElement>) => {
-      setMenuOpen(false);
+      closeMenuImmediately();
       if (!handler) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
       handler();
     },
-    []
+    [closeMenuImmediately]
   );
 
   const menuItems: Array<{
@@ -213,8 +278,8 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
               <div
                 ref={menuWrapperRef}
                 className="relative"
-                onMouseEnter={handleOpenMenu}
-                onMouseLeave={handleScheduleCloseMenu}
+                onMouseEnter={handleHoverEnterMenu}
+                onMouseLeave={handleHoverLeaveMenu}
               >
                 <button
                   type="button"
@@ -222,8 +287,13 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
                   aria-haspopup="menu"
                   aria-expanded={menuOpen}
                   onClick={() => {
-                    clearCloseTimer();
-                    setMenuOpen((prev) => !prev);
+                    clearAllTimers();
+                    const nextOpen = !menuOpenRef.current;
+                    menuOpenRef.current = nextOpen;
+                    setMenuOpen(nextOpen);
+                    if (nextOpen) {
+                      notifyHeaderHoverMenuOpened(menuSourceId);
+                    }
                   }}
                   className={`inline-flex items-center gap-0.5 sm:gap-1 py-1 text-[11px] sm:text-[13px] font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
                     menuOpen || isMenuPageActive
@@ -247,12 +317,11 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
                       key="web-header-menu-dropdown"
                       role="menu"
                       data-testid="web-header-menu-dropdown"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
+                      initial={{ opacity: 0, pointerEvents: 'none' }}
+                      animate={{ opacity: 1, pointerEvents: 'auto' }}
+                      exit={{ opacity: 0, pointerEvents: 'none' }}
                       transition={{ duration: 0.14, ease: 'easeOut' }}
-                      onMouseEnter={handleOpenMenu}
-                      onMouseLeave={handleScheduleCloseMenu}
+                      onMouseEnter={clearCloseTimer}
                       className="absolute right-0 top-full pt-2 z-40"
                     >
                       <div className="min-w-[184px] bg-[#16161A]/95 backdrop-blur-md py-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.6)] flex flex-col">

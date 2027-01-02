@@ -1694,51 +1694,51 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className="divide-y divide-white/[0.08]">
             {/* MOUSE DECK アカウント */}
             <div
-              className="pt-1 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className="pt-1 pb-5 flex flex-wrap items-center justify-between gap-4"
               data-testid="settings-account-row"
             >
-              <div className="min-w-0">
-                <div className="text-base font-medium text-[#F4F4F6]">
-                  {lang === 'ja' ? 'MOUSE DECK アカウント' : 'MOUSE DECK Account'}
-                </div>
-                <p className="mt-0.5 text-xs text-[#8E8E96] truncate">
+              <div className="text-base font-medium text-[#F4F4F6] shrink-0">
+                {lang === 'ja' ? 'MOUSE\u00A0DECK アカウント' : 'MOUSE\u00A0DECK Account'}
+              </div>
+              <div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-2 min-w-0">
+                <span className="text-xs text-[#A1A1AA] truncate">
                   {accountUser
                     ? `${getUserDisplayLabel(accountUser)} (@${accountUser.userId})`
                     : lang === 'ja'
                       ? '未ログイン'
                       : 'Not signed in'}
-                </p>
-              </div>
-              <div className="flex items-center gap-4 shrink-0 text-xs font-medium">
-                {accountUser ? (
-                  <>
+                </span>
+                <div className="flex items-center gap-4 shrink-0 text-xs font-medium">
+                  {accountUser ? (
+                    <>
+                      <button
+                        type="button"
+                        data-testid="settings-open-account-settings"
+                        onClick={() => openAccountSettings('account')}
+                        className="text-[#FF5500] hover:text-[#FF7733] font-semibold transition-colors cursor-pointer"
+                      >
+                        {lang === 'ja' ? 'アカウント設定' : 'Account Settings'}
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="settings-account-logout"
+                        onClick={() => void logout()}
+                        className="text-[#8E8E96] hover:text-[#EF4444] transition-colors cursor-pointer"
+                      >
+                        {lang === 'ja' ? 'ログアウト' : 'Sign Out'}
+                      </button>
+                    </>
+                  ) : (
                     <button
                       type="button"
-                      data-testid="settings-open-account-settings"
-                      onClick={() => openAccountSettings('account')}
+                      data-testid="settings-account-login"
+                      onClick={() => openAuthModal('login')}
                       className="text-[#FF5500] hover:text-[#FF7733] font-semibold transition-colors cursor-pointer"
                     >
-                      {lang === 'ja' ? 'アカウント設定' : 'Account Settings'}
+                      {lang === 'ja' ? 'ログイン' : 'Sign In'}
                     </button>
-                    <button
-                      type="button"
-                      data-testid="settings-account-logout"
-                      onClick={() => void logout()}
-                      className="text-[#8E8E96] hover:text-[#EF4444] transition-colors cursor-pointer"
-                    >
-                      {lang === 'ja' ? 'ログアウト' : 'Sign Out'}
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    data-testid="settings-account-login"
-                    onClick={() => openAuthModal('login')}
-                    className="text-[#FF5500] hover:text-[#FF7733] font-semibold transition-colors cursor-pointer"
-                  >
-                    {lang === 'ja' ? 'ログイン' : 'Sign In'}
-                  </button>
-                )}
+                  )}
+                </div>
               </div>
             </div>
 

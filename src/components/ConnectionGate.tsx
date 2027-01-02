@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
@@ -43,6 +43,12 @@ import { BrandLockup } from './BrandLockup';
 import { PresenceIndicator } from './PresenceIndicator';
 import { getBrandLogoPath, getBrandLogoScale } from '../utils/brandLogos';
 import { normalizeFlatPresetsMap } from '../utils/expandDevices';
+import {
+  HEADER_HOVER_MENU_OPEN_EVENT,
+  MENU_HIDE_DELAY_MS,
+  MENU_SHOW_DELAY_MS,
+  notifyHeaderHoverMenuOpened,
+} from '../constants/menuTiming';
 
 const LazyGalleryCard3D = React.lazy(() =>
   import('./GalleryCard3D').then((m) => ({ default: m.GalleryCard3D }))
@@ -324,8 +330,11 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   const [devSelectedKinds, setDevSelectedKinds] = useState<string[]>([]);
   const [openMenuKey, setOpenMenuKey] = useState<string | null>(null);
   const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
+  const toolsMenuOpenRef = useRef(false);
   const toolsMenuRef = useRef<HTMLDivElement | null>(null);
+  const toolsOpenTimerRef = useRef<number | null>(null);
   const toolsCloseTimerRef = useRef<number | null>(null);
+  const toolsMenuSourceId = 'collection-tools-menu';
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [failedBrandLogos, setFailedBrandLogos] = useState<Record<string, boolean>>({});
   const [failedPresetThumbs, setFailedPresetThumbs] = useState<Record<string, boolean>>({});
@@ -455,41 +464,99 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
     };
   }, [openMenuKey]);
 
-  const clearToolsCloseTimer = () => {
+  const clearToolsOpenTimer = useCallback(() => {
+    if (toolsOpenTimerRef.current !== null) {
+      window.clearTimeout(toolsOpenTimerRef.current);
+      toolsOpenTimerRef.current = null;
+    }
+  }, []);
+
+  const clearToolsCloseTimer = useCallback(() => {
     if (toolsCloseTimerRef.current !== null) {
       window.clearTimeout(toolsCloseTimerRef.current);
       toolsCloseTimerRef.current = null;
     }
-  };
+  }, []);
 
-  const handleOpenToolsMenu = () => {
+  const clearAllToolsTimers = useCallback(() => {
+    clearToolsOpenTimer();
     clearToolsCloseTimer();
-    setToolsMenuOpen(true);
-  };
+  }, [clearToolsOpenTimer, clearToolsCloseTimer]);
 
-  const handleScheduleCloseToolsMenu = () => {
+  const closeToolsMenuImmediately = useCallback(() => {
+    clearAllToolsTimers();
+    toolsMenuOpenRef.current = false;
+    setToolsMenuOpen(false);
+  }, [clearAllToolsTimers]);
+
+  const handleHoverEnterToolsMenu = useCallback(() => {
+    clearToolsCloseTimer();
+    if (toolsMenuOpenRef.current) {
+      clearToolsOpenTimer();
+      return;
+    }
+    if (toolsOpenTimerRef.current !== null) return;
+    toolsOpenTimerRef.current = window.setTimeout(() => {
+      toolsOpenTimerRef.current = null;
+      toolsMenuOpenRef.current = true;
+      setToolsMenuOpen(true);
+      notifyHeaderHoverMenuOpened(toolsMenuSourceId);
+    }, MENU_SHOW_DELAY_MS);
+  }, [clearToolsCloseTimer, clearToolsOpenTimer]);
+
+  const handleHoverLeaveToolsMenu = useCallback(() => {
+    clearToolsOpenTimer();
+    if (!toolsMenuOpenRef.current) return;
     clearToolsCloseTimer();
     toolsCloseTimerRef.current = window.setTimeout(() => {
       toolsCloseTimerRef.current = null;
+      toolsMenuOpenRef.current = false;
       setToolsMenuOpen(false);
-    }, 120);
-  };
+    }, MENU_HIDE_DELAY_MS);
+  }, [clearToolsOpenTimer, clearToolsCloseTimer]);
 
   useEffect(() => {
     return () => {
-      clearToolsCloseTimer();
+      clearAllToolsTimers();
     };
-  }, []);
+  }, [clearAllToolsTimers]);
 
   useEffect(() => {
-    if (!toolsMenuOpen) return;
+    const handleSiblingMenuOpen = (e: Event) => {
+      const sourceId = (e as CustomEvent<{ sourceId?: string }>).detail?.sourceId;
+      if (sourceId && sourceId !== toolsMenuSourceId) {
+        closeToolsMenuImmediately();
+      }
+    };
+    window.addEventListener(HEADER_HOVER_MENU_OPEN_EVENT, handleSiblingMenuOpen);
+    return () => {
+      window.removeEventListener(HEADER_HOVER_MENU_OPEN_EVENT, handleSiblingMenuOpen);
+    };
+  }, [closeToolsMenuImmediately]);
+
+  useEffect(() => {
     const handlePointerDown = (e: MouseEvent) => {
+      if (
+        !toolsMenuOpenRef.current &&
+        toolsOpenTimerRef.current === null &&
+        toolsCloseTimerRef.current === null
+      ) {
+        return;
+      }
       if (toolsMenuRef.current && !toolsMenuRef.current.contains(e.target as Node)) {
-        setToolsMenuOpen(false);
+        closeToolsMenuImmediately();
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setToolsMenuOpen(false);
+      if (e.key !== 'Escape') return;
+      if (
+        !toolsMenuOpenRef.current &&
+        toolsOpenTimerRef.current === null &&
+        toolsCloseTimerRef.current === null
+      ) {
+        return;
+      }
+      closeToolsMenuImmediately();
     };
     document.addEventListener('mousedown', handlePointerDown);
     window.addEventListener('keydown', handleKeyDown);
@@ -497,7 +564,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
       document.removeEventListener('mousedown', handlePointerDown);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [toolsMenuOpen]);
+  }, [closeToolsMenuImmediately]);
 
   // Escape closes topmost active modal (specsModalTarget handles its own Escape first)
   useEffect(() => {
@@ -860,8 +927,8 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
           <div
             ref={toolsMenuRef}
             className="relative mr-1"
-            onMouseEnter={handleOpenToolsMenu}
-            onMouseLeave={handleScheduleCloseToolsMenu}
+            onMouseEnter={handleHoverEnterToolsMenu}
+            onMouseLeave={handleHoverLeaveToolsMenu}
           >
             <button
               type="button"
@@ -869,8 +936,13 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
               aria-haspopup="menu"
               aria-expanded={toolsMenuOpen}
               onClick={() => {
-                clearToolsCloseTimer();
-                setToolsMenuOpen((prev) => !prev);
+                clearAllToolsTimers();
+                const nextOpen = !toolsMenuOpenRef.current;
+                toolsMenuOpenRef.current = nextOpen;
+                setToolsMenuOpen(nextOpen);
+                if (nextOpen) {
+                  notifyHeaderHoverMenuOpened(toolsMenuSourceId);
+                }
               }}
               className={`inline-flex items-center gap-1 py-1 text-xs sm:text-[13px] font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500] ${
                 toolsMenuOpen
@@ -894,12 +966,11 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                   key="collection-tools-menu-dropdown"
                   role="menu"
                   data-testid="collection-tools-menu-dropdown"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
+                  initial={{ opacity: 0, pointerEvents: 'none' }}
+                  animate={{ opacity: 1, pointerEvents: 'auto' }}
+                  exit={{ opacity: 0, pointerEvents: 'none' }}
                   transition={{ duration: 0.14, ease: 'easeOut' }}
-                  onMouseEnter={handleOpenToolsMenu}
-                  onMouseLeave={handleScheduleCloseToolsMenu}
+                  onMouseEnter={clearToolsCloseTimer}
                   className="absolute right-0 top-full pt-2 z-40"
                 >
                   <div className="min-w-[192px] py-1 flex flex-col gap-0.5 bg-[#141417] border border-white/[0.08] shadow-[0_14px_34px_rgba(0,0,0,0.65)]">
@@ -965,7 +1036,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                             ease: 'easeOut',
                           }}
                           onClick={() => {
-                            setToolsMenuOpen(false);
+                            closeToolsMenuImmediately();
                             item.onClick();
                           }}
                           className="group/item w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] enabled:hover:text-[#F4F4F6] enabled:hover:bg-white/[0.04] enabled:focus-visible:text-[#F4F4F6] disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none"
@@ -1104,7 +1175,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
             <button
               type="button"
               onClick={openAddWizard}
-              className="mt-2 inline-flex items-center gap-2 px-4 py-2 border border-white/20 hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer"
+              className="mt-2 inline-flex items-center gap-2 px-4 py-2 bg-[#27272A] hover:bg-[#323236] rounded-none text-xs font-medium text-[#F4F4F6] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-none"
             >
               <Plus className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
               <span>{t.collection.addDeviceBtn}</span>

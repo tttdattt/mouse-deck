@@ -163,7 +163,7 @@ test('formatDiscordVerifyReplyMessage distinguishes newly granted vs already ver
   });
   assert.ok(newly.includes('認証が完了しました'));
   assert.ok(newly.includes('DECK MEMBER'));
-  assert.ok(newly.includes('DECK USER'));
+  assert.ok(newly.replace(/\u00A0/g, ' ').includes('DECK USER'));
 
   const already = formatDiscordVerifyReplyMessage({
     userId: 'dr3ko_',
@@ -184,7 +184,18 @@ test('formatDiscordVerifyReplyMessage distinguishes newly granted vs already ver
     hasUserRoleConfigured: true,
   });
   assert.ok(alreadyMemberOnly.includes('すでにロールが付与されており、認証は完了しています'));
-  assert.ok(alreadyMemberOnly.includes('DECK USER'));
+  assert.ok(alreadyMemberOnly.replace(/\u00A0/g, ' ').includes('DECK USER'));
+
+  const newlyEn = formatDiscordVerifyReplyMessage({
+    userId: 'dr3ko_',
+    roles: ['DECK MEMBER'],
+    newlyAddedRoles: ['DECK MEMBER'],
+    hasHardware: false,
+    hasUserRoleConfigured: true,
+    lang: 'en',
+  });
+  assert.ok(newlyEn.includes('Verification complete'));
+  assert.ok(newlyEn.replace(/\u00A0/g, ' ').includes('DECK USER'));
 });
 
 test('buildCloudSafeAppSettings includes updateNotify', () => {

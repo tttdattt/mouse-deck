@@ -1,10 +1,16 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Bell, ChevronDown, LayoutGrid } from 'lucide-react';
 import { MouseSpec, MouseTelemetry, ProfileId, SaveStatus, TabId } from '../types/mouse';
 import { isTauriRuntime, isWiredOnlySpec, resolveDeviceSpec } from '../services/mouseApi';
 import { formatRemainingHours } from '../utils/formatTime';
 import { useI18n } from '../i18n';
+import {
+  HEADER_HOVER_MENU_OPEN_EVENT,
+  MENU_HIDE_DELAY_MS,
+  MENU_SHOW_DELAY_MS,
+  notifyHeaderHoverMenuOpened,
+} from '../constants/menuTiming';
 
 interface HeaderProps {
   telemetry: MouseTelemetry;
@@ -78,8 +84,11 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const { lang, t } = useI18n();
   const [isToolsMenuOpen, setIsToolsMenuOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const toolsMenuOpenRef = useRef(false);
+  const toolsMenuWrapperRef = useRef<HTMLDivElement | null>(null);
+  const menuOpenTimerRef = useRef<number | null>(null);
   const menuCloseTimerRef = useRef<number | null>(null);
+  const menuSourceId = 'app-header-tools-menu';
 
   const isTauri = isTauriRuntime();
   const spec = resolveDeviceSpec(telemetry, deviceSpec);
@@ -160,43 +169,99 @@ export const Header: React.FC<HeaderProps> = ({
   const canToggleDongle = !isTauri && typeof onToggleDongleConnected === 'function';
   const canCycleSaveStatus = !isTauri && typeof onCycleSaveStatusPreview === 'function';
 
-  const clearMenuCloseTimer = () => {
+  const clearMenuOpenTimer = useCallback(() => {
+    if (menuOpenTimerRef.current !== null) {
+      window.clearTimeout(menuOpenTimerRef.current);
+      menuOpenTimerRef.current = null;
+    }
+  }, []);
+
+  const clearMenuCloseTimer = useCallback(() => {
     if (menuCloseTimerRef.current !== null) {
       window.clearTimeout(menuCloseTimerRef.current);
       menuCloseTimerRef.current = null;
     }
-  };
+  }, []);
 
-  const handleOpenToolsMenu = () => {
+  const clearAllMenuTimers = useCallback(() => {
+    clearMenuOpenTimer();
     clearMenuCloseTimer();
-    setIsToolsMenuOpen(true);
-  };
+  }, [clearMenuOpenTimer, clearMenuCloseTimer]);
 
-  const handleScheduleCloseToolsMenu = () => {
+  const closeToolsMenuImmediately = useCallback(() => {
+    clearAllMenuTimers();
+    toolsMenuOpenRef.current = false;
+    setIsToolsMenuOpen(false);
+  }, [clearAllMenuTimers]);
+
+  const handleHoverEnterToolsMenu = useCallback(() => {
+    clearMenuCloseTimer();
+    if (toolsMenuOpenRef.current) {
+      clearMenuOpenTimer();
+      return;
+    }
+    if (menuOpenTimerRef.current !== null) return;
+    menuOpenTimerRef.current = window.setTimeout(() => {
+      menuOpenTimerRef.current = null;
+      toolsMenuOpenRef.current = true;
+      setIsToolsMenuOpen(true);
+      notifyHeaderHoverMenuOpened(menuSourceId);
+    }, MENU_SHOW_DELAY_MS);
+  }, [clearMenuCloseTimer, clearMenuOpenTimer]);
+
+  const handleHoverLeaveToolsMenu = useCallback(() => {
+    clearMenuOpenTimer();
+    if (!toolsMenuOpenRef.current) return;
     clearMenuCloseTimer();
     menuCloseTimerRef.current = window.setTimeout(() => {
       menuCloseTimerRef.current = null;
+      toolsMenuOpenRef.current = false;
       setIsToolsMenuOpen(false);
-    }, 120);
-  };
+    }, MENU_HIDE_DELAY_MS);
+  }, [clearMenuOpenTimer, clearMenuCloseTimer]);
 
   useEffect(() => {
     return () => {
-      clearMenuCloseTimer();
+      clearAllMenuTimers();
     };
-  }, []);
+  }, [clearAllMenuTimers]);
 
   useEffect(() => {
-    if (!isToolsMenuOpen) return;
+    const handleSiblingMenuOpen = (e: Event) => {
+      const sourceId = (e as CustomEvent<{ sourceId?: string }>).detail?.sourceId;
+      if (sourceId && sourceId !== menuSourceId) {
+        closeToolsMenuImmediately();
+      }
+    };
+    window.addEventListener(HEADER_HOVER_MENU_OPEN_EVENT, handleSiblingMenuOpen);
+    return () => {
+      window.removeEventListener(HEADER_HOVER_MENU_OPEN_EVENT, handleSiblingMenuOpen);
+    };
+  }, [closeToolsMenuImmediately]);
+
+  useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setIsToolsMenuOpen(false);
+      if (
+        !toolsMenuOpenRef.current &&
+        menuOpenTimerRef.current === null &&
+        menuCloseTimerRef.current === null
+      ) {
+        return;
+      }
+      if (toolsMenuWrapperRef.current && !toolsMenuWrapperRef.current.contains(e.target as Node)) {
+        closeToolsMenuImmediately();
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsToolsMenuOpen(false);
+      if (e.key !== 'Escape') return;
+      if (
+        !toolsMenuOpenRef.current &&
+        menuOpenTimerRef.current === null &&
+        menuCloseTimerRef.current === null
+      ) {
+        return;
       }
+      closeToolsMenuImmediately();
     };
     window.addEventListener('mousedown', handleClickOutside);
     window.addEventListener('keydown', handleKeyDown);
@@ -204,7 +269,7 @@ export const Header: React.FC<HeaderProps> = ({
       window.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isToolsMenuOpen]);
+  }, [closeToolsMenuImmediately]);
 
   const menuItems = [
     onOpenFinder
@@ -255,7 +320,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={onReturnToCollection}
                 aria-label={t.header.backToCollectionTooltip}
                 title={t.header.backToCollectionTooltip}
-                className="w-8 h-8 inline-flex items-center justify-center border border-white/[0.12] hover:border-[#FF5500] text-[#A1A1AA] hover:text-[#FF5500] active:scale-[0.96] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+                className="w-8 h-8 inline-flex items-center justify-center text-[#A1A1AA] hover:text-[#FF5500] active:scale-[0.96] transition-[color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
                 <LayoutGrid className="w-4 h-4 shrink-0" strokeWidth={1.75} />
               </button>
@@ -441,7 +506,6 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Zone 3 (右グループ): デモ終了 / 更新通知ピル ＋ 保存ステータスドット ＋ プロファイルプルダウン */}
         <div
-          ref={dropdownRef}
           className="relative flex items-center gap-2 text-xs tabular-nums whitespace-nowrap shrink-0"
         >
           {/* Web ライブデモ時のみ表示するサイトホーム復帰ボタン（現在の言語に合わせて /jp または /en へ SPA 遷移） */}
@@ -456,7 +520,7 @@ export const Header: React.FC<HeaderProps> = ({
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                 onClick={onNavigateDownload}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-sans font-medium text-[#D4D4D8] hover:text-[#F4F4F6] border border-white/[0.14] hover:border-white/30 bg-white/[0.03] hover:bg-white/[0.06] transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:border-[#FF5500]"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-sans font-medium text-[#F4F4F6] bg-[#27272A] hover:bg-[#323236] rounded-none transition-[background-color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none"
               >
                 <svg
                   width="12"
@@ -490,7 +554,7 @@ export const Header: React.FC<HeaderProps> = ({
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                 onClick={onExitDemo}
-                className="inline-flex items-center px-2.5 py-1 text-[11px] font-sans font-medium text-[#D4D4D8] hover:text-[#F4F4F6] border border-white/[0.14] hover:border-white/30 bg-white/[0.03] hover:bg-white/[0.06] transition-colors duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:border-[#FF5500]"
+                className="inline-flex items-center px-3 py-1.5 text-[11px] font-sans font-medium text-[#F4F4F6] bg-[#27272A] hover:bg-[#323236] rounded-none transition-[background-color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none"
               >
                 {t.header.exitDemo}
               </motion.button>
@@ -583,9 +647,10 @@ export const Header: React.FC<HeaderProps> = ({
           {/* 枠なし順送りメニュー（マウスを探す / マウスを比較する / 対応デバイス一覧 / 画像として書き出し） */}
           {menuItems.length > 0 && (
             <div
+              ref={toolsMenuWrapperRef}
               className="relative ml-1"
-              onMouseEnter={handleOpenToolsMenu}
-              onMouseLeave={handleScheduleCloseToolsMenu}
+              onMouseEnter={handleHoverEnterToolsMenu}
+              onMouseLeave={handleHoverLeaveToolsMenu}
             >
               <button
                 type="button"
@@ -593,8 +658,13 @@ export const Header: React.FC<HeaderProps> = ({
                 aria-haspopup="menu"
                 aria-expanded={isToolsMenuOpen}
                 onClick={() => {
-                  clearMenuCloseTimer();
-                  setIsToolsMenuOpen((prev) => !prev);
+                  clearAllMenuTimers();
+                  const nextOpen = !toolsMenuOpenRef.current;
+                  toolsMenuOpenRef.current = nextOpen;
+                  setIsToolsMenuOpen(nextOpen);
+                  if (nextOpen) {
+                    notifyHeaderHoverMenuOpened(menuSourceId);
+                  }
                 }}
                 className={`inline-flex items-center gap-1 py-1.5 px-1 text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500] ${
                   isToolsMenuOpen
@@ -618,12 +688,11 @@ export const Header: React.FC<HeaderProps> = ({
                     key="header-tools-menu-dropdown"
                     role="menu"
                     data-testid="header-tools-menu-dropdown"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
+                    initial={{ opacity: 0, pointerEvents: 'none' }}
+                    animate={{ opacity: 1, pointerEvents: 'auto' }}
+                    exit={{ opacity: 0, pointerEvents: 'none' }}
                     transition={{ duration: 0.14, ease: 'easeOut' }}
-                    onMouseEnter={handleOpenToolsMenu}
-                    onMouseLeave={handleScheduleCloseToolsMenu}
+                    onMouseEnter={clearMenuCloseTimer}
                     className="absolute right-0 top-full pt-2 z-50"
                   >
                     <div className="min-w-[184px] py-1 flex flex-col gap-0.5 bg-[#141417]/95 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.65)]">
@@ -642,7 +711,7 @@ export const Header: React.FC<HeaderProps> = ({
                             ease: 'easeOut',
                           }}
                           onClick={() => {
-                            setIsToolsMenuOpen(false);
+                            closeToolsMenuImmediately();
                             item.onClick();
                           }}
                           className="group/item w-full px-4 py-2 text-left text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F6] hover:bg-white/[0.04] focus-visible:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none"

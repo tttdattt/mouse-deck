@@ -1867,8 +1867,8 @@ export const AccountSettingsPanel: React.FC<AccountSettingsPanelProps> = ({
                   {pendingUnlinkProvider === 'discord' && (
                     <p className="text-[#A1A1AA]">
                       {isJa
-                        ? '公式 Discord サーバーのロール（DECK MEMBER / DECK USER）も自動で解除されます。'
-                        : 'Your official Discord server roles (DECK MEMBER / DECK USER) will also be removed automatically.'}
+                        ? '公式 Discord サーバーのロール（DECK\u00A0MEMBER / DECK\u00A0USER）も自動で解除されます。'
+                        : 'Your official Discord server roles (DECK\u00A0MEMBER / DECK\u00A0USER) will also be removed automatically.'}
                     </p>
                   )}
                 </div>

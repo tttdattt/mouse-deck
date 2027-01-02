@@ -1,13 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import React from 'react';
 import { Language, useI18n } from '../i18n';
 import { useAccount } from '../context/AccountContext';
 import { AccountSettingsTab } from '../types/accountTicket';
 import { WebSiteHeader } from './WebSiteHeader';
 import { PresenceIndicator } from './PresenceIndicator';
 import { AccountSettingsPanel } from './AccountSettingsPanel';
-
-const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export interface WebAccountPageProps {
   initialTab?: AccountSettingsTab;
@@ -27,8 +24,12 @@ export interface WebAccountPageProps {
   offlineCount?: number | null;
 }
 
+const FOOTER_LINK_CLASS =
+  'group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]';
+const FOOTER_UNDERLINE_CLASS =
+  'pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80';
+
 export const WebAccountPage: React.FC<WebAccountPageProps> = ({
-  initialTab = 'settings',
   onBackToHome,
   onOpenDevices,
   onOpenFinder,
@@ -47,18 +48,8 @@ export const WebAccountPage: React.FC<WebAccountPageProps> = ({
   const { lang, t } = useI18n();
   const isJa = lang === 'ja';
   const { user, openAuthModal } = useAccount();
-  const [activeTab, setActiveTab] = useState<AccountSettingsTab>(initialTab);
-
-  useEffect(() => {
-    setActiveTab(initialTab);
-  }, [initialTab]);
 
   const prefix = isJa ? '/jp' : '/en';
-
-  const tabs: Array<{ id: AccountSettingsTab; label: string }> = [
-    { id: 'settings', label: isJa ? '設定' : 'Settings' },
-    { id: 'account', label: isJa ? 'アカウント設定' : 'Account Settings' },
-  ];
 
   return (
     <div
@@ -90,60 +81,24 @@ export const WebAccountPage: React.FC<WebAccountPageProps> = ({
                 type="button"
                 data-testid="web-account-login-btn"
                 onClick={() => openAuthModal('login')}
-                className="px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-none"
+                className="px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold rounded-none active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-none"
               >
                 {isJa ? 'ログイン' : 'Sign In'}
               </button>
             </div>
           ) : (
             <div className="space-y-10">
-              <div className="space-y-6">
+              <div className="border-b border-white/[0.08] pb-5">
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#F4F4F6]">
-                  {activeTab === 'settings'
-                    ? isJa
-                      ? '設定'
-                      : 'Settings'
-                    : isJa
-                      ? 'アカウント設定'
-                      : 'Account Settings'}
+                  {isJa ? 'アカウント設定' : 'Account Settings'}
                 </h1>
-
-                <div
-                  role="tablist"
-                  aria-label={isJa ? '設定タブ' : 'Settings tabs'}
-                  className="flex items-center gap-7 border-b border-white/[0.08]"
-                >
-                  {tabs.map((tab) => {
-                    const selected = activeTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={selected}
-                        data-testid={`web-account-tab-${tab.id}`}
-                        onClick={() => setActiveTab(tab.id)}
-                        className={`relative pb-3 text-sm font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none ${
-                          selected
-                            ? 'text-[#F4F4F6] font-semibold'
-                            : 'text-[#8E8E96] hover:text-[#D4D4D8]'
-                        }`}
-                      >
-                        {tab.label}
-                        {selected && (
-                          <motion.span
-                            layoutId="web-account-tab-underline"
-                            transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                            className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#FF5500]"
-                          />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
               </div>
 
-              <AccountSettingsPanel activeTab={activeTab} onSelectLang={onSelectLang} />
+              <AccountSettingsPanel
+                activeTab="account"
+                includeNotificationsInAccountTab
+                onSelectLang={onSelectLang}
+              />
             </div>
           )}
         </div>
@@ -158,7 +113,7 @@ export const WebAccountPage: React.FC<WebAccountPageProps> = ({
             placement="top"
             testId="web-footer-presence"
           />
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#8E8E96]">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
             {onOpenContact && (
               <a
                 href={`${prefix}/contact`}
@@ -166,9 +121,12 @@ export const WebAccountPage: React.FC<WebAccountPageProps> = ({
                   e.preventDefault();
                   onOpenContact();
                 }}
-                className="hover:text-[#F4F4F6] transition-colors"
+                className={FOOTER_LINK_CLASS}
               >
-                {t.webLanding.footerContact}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerContact}
+                  <span aria-hidden="true" className={FOOTER_UNDERLINE_CLASS} />
+                </span>
               </a>
             )}
             {onOpenCommunity && (
@@ -178,9 +136,12 @@ export const WebAccountPage: React.FC<WebAccountPageProps> = ({
                   e.preventDefault();
                   onOpenCommunity();
                 }}
-                className="hover:text-[#F4F4F6] transition-colors"
+                className={FOOTER_LINK_CLASS}
               >
-                {t.webLanding.footerDiscord}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerDiscord}
+                  <span aria-hidden="true" className={FOOTER_UNDERLINE_CLASS} />
+                </span>
               </a>
             )}
             {onOpenTerms && (
@@ -190,9 +151,12 @@ export const WebAccountPage: React.FC<WebAccountPageProps> = ({
                   e.preventDefault();
                   onOpenTerms();
                 }}
-                className="hover:text-[#F4F4F6] transition-colors"
+                className={FOOTER_LINK_CLASS}
               >
-                {t.webLanding.footerTerms}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerTerms}
+                  <span aria-hidden="true" className={FOOTER_UNDERLINE_CLASS} />
+                </span>
               </a>
             )}
             {onOpenPrivacy && (
@@ -202,9 +166,12 @@ export const WebAccountPage: React.FC<WebAccountPageProps> = ({
                   e.preventDefault();
                   onOpenPrivacy();
                 }}
-                className="hover:text-[#F4F4F6] transition-colors"
+                className={FOOTER_LINK_CLASS}
               >
-                {t.webLanding.footerPrivacy}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerPrivacy}
+                  <span aria-hidden="true" className={FOOTER_UNDERLINE_CLASS} />
+                </span>
               </a>
             )}
           </div>

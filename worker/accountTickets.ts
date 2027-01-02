@@ -1825,11 +1825,14 @@ export async function handleAccountTicketRequest(
       accountId = targetId;
       const targetAcc = await db.prepare(`SELECT email FROM accounts WHERE id = ?`).bind(targetId).first<{ email: string | null }>();
       if (targetAcc?.email) {
-        await sendTemplatedEmail(
-          env,
-          targetAcc.email,
-          buildSecurityAlertEmail(sameEmailSlot ? 'provider_merged' : 'provider_linked', { provider: provider === 'google' ? 'Google' : 'Discord' }, 'ja'),
-          'ja'
+        runInBg(
+          ctx,
+          sendTemplatedEmail(
+            env,
+            targetAcc.email,
+            buildSecurityAlertEmail(sameEmailSlot ? 'provider_merged' : 'provider_linked', { provider: provider === 'google' ? 'Google' : 'Discord' }, vLang),
+            vLang
+          )
         );
       }
     } else if (existingProv?.account_id) {
@@ -1869,7 +1872,10 @@ export async function handleAccountTicketRequest(
           .run();
         await logSecurityEvent(db, accountId, 'provider_linked', `${provider === 'google' ? 'Google' : 'Discord'} へ${confirmMerge ? '統合' : '連携'}しました`, `${confirmMerge ? 'Merged into' : 'Linked'} ${provider}`, oauthDevInfo.label);
         if (email) {
-          await sendTemplatedEmail(env, email, buildSecurityAlertEmail(confirmMerge ? 'provider_merged' : 'provider_linked', { provider: provider === 'google' ? 'Google' : 'Discord' }, 'ja'), 'ja');
+          runInBg(
+            ctx,
+            sendTemplatedEmail(env, email, buildSecurityAlertEmail(confirmMerge ? 'provider_merged' : 'provider_linked', { provider: provider === 'google' ? 'Google' : 'Discord' }, vLang), vLang)
+          );
         }
       } else {
         // Brand-new external account -> NO password required, needs_onboarding = 1
@@ -1899,9 +1905,9 @@ export async function handleAccountTicketRequest(
     }
     await db.prepare(`UPDATE account_oauth_states SET status = 'complete', result_token = ? WHERE state = ?`).bind(token, state).run();
     if (isDiscordVerify) {
-      const roleRes = await grantDiscordVerifyRolesForAccount(db, env, accountId, subject, verifyGuildId);
+      const roleRes = await grantDiscordVerifyRolesForAccount(db, env, accountId, subject, verifyGuildId, null, vLang);
       if (roleRes.ok && roleRes.newlyAddedRoles.length > 0 && roleRes.channelId) {
-        await postDiscordVerifyPublicNotice(env, roleRes.channelId, subject, roleRes.newlyAddedRoles);
+        runInBg(ctx, postDiscordVerifyPublicNotice(env, roleRes.channelId, subject, roleRes.newlyAddedRoles, vLang));
       }
       const targetUrl =
         roleRes.error === 'not_in_guild'
@@ -2021,7 +2027,7 @@ export async function handleAccountTicketRequest(
     // Revoke all sessions on password reset for enterprise security
     await db.prepare(`DELETE FROM account_sessions WHERE account_id = ?`).bind(acc.id).run();
     await logSecurityEvent(db, String(acc.id), 'password_changed', 'パスワードを再設定しました', 'Password reset', devInfo.label);
-    await sendTemplatedEmail(env, ep.provider_email, buildSecurityAlertEmail('password_changed', {}, 'ja'), 'ja');
+    runInBg(ctx, sendTemplatedEmail(env, ep.provider_email, buildSecurityAlertEmail('password_changed', {}, 'ja'), 'ja'));
     return jsonResp(request, { ok: true });
   }
 
@@ -2128,7 +2134,7 @@ export async function handleAccountTicketRequest(
     }
     const updated = await db.prepare(`SELECT * FROM accounts WHERE id = ?`).bind(accId).first<Record<string, any>>();
     if (updated?.email) {
-      await sendTemplatedEmail(env, String(updated.email), buildWelcomeEmail(nextUserId, nextDisplay, 'ja'), 'ja');
+      runInBg(ctx, sendTemplatedEmail(env, String(updated.email), buildWelcomeEmail(nextUserId, nextDisplay, 'ja'), 'ja'));
     }
     return jsonResp(request, { user: await formatAccountUser(db, updated!, auth.row.reauthenticated_at) });
   }
@@ -2232,8 +2238,8 @@ export async function handleAccountTicketRequest(
     const oldEmail = auth.row.email ? String(auth.row.email) : null;
     await db.prepare(`UPDATE accounts SET email = ?, updated_at = ? WHERE id = ?`).bind(email, new Date().toISOString(), accId).run();
     if (oldEmail && oldEmail !== email) {
-      await sendTemplatedEmail(env, oldEmail, buildSecurityAlertEmail('email_changed_old', { newEmail: email }, 'ja'), 'ja');
-      await sendTemplatedEmail(env, email, buildSecurityAlertEmail('email_changed_new', {}, 'ja'), 'ja');
+      runInBg(ctx, sendTemplatedEmail(env, oldEmail, buildSecurityAlertEmail('email_changed_old', { newEmail: email }, 'ja'), 'ja'));
+      runInBg(ctx, sendTemplatedEmail(env, email, buildSecurityAlertEmail('email_changed_new', {}, 'ja'), 'ja'));
     }
     const updated = await db.prepare(`SELECT * FROM accounts WHERE id = ?`).bind(accId).first<Record<string, any>>();
     return jsonResp(request, { user: await formatAccountUser(db, updated!, auth.row.reauthenticated_at) });
@@ -2251,9 +2257,9 @@ export async function handleAccountTicketRequest(
     await db.prepare(`UPDATE accounts SET email = ?, updated_at = ? WHERE id = ?`).bind(email, nowIso, accId).run();
     await logSecurityEvent(db, accId, 'email_changed', '通知用メールアドレスを変更しました', 'Notification email changed', devInfo.label);
     if (oldEmail && oldEmail !== email) {
-      await sendTemplatedEmail(env, oldEmail, buildSecurityAlertEmail('email_changed_old', { newEmail: email }, 'ja'), 'ja');
+      runInBg(ctx, sendTemplatedEmail(env, oldEmail, buildSecurityAlertEmail('email_changed_old', { newEmail: email }, 'ja'), 'ja'));
     }
-    await sendTemplatedEmail(env, email, buildSecurityAlertEmail('email_changed_new', {}, 'ja'), 'ja');
+    runInBg(ctx, sendTemplatedEmail(env, email, buildSecurityAlertEmail('email_changed_new', {}, 'ja'), 'ja'));
     const updated = await db.prepare(`SELECT * FROM accounts WHERE id = ?`).bind(accId).first<Record<string, any>>();
     return jsonResp(request, { user: await formatAccountUser(db, updated!, auth.row.reauthenticated_at) });
   }
@@ -2289,7 +2295,7 @@ export async function handleAccountTicketRequest(
       .bind(email, nowIso, accId)
       .run();
     await logSecurityEvent(db, accId, 'provider_linked', 'メールアドレスを連携しました（2段階認証ON）', 'Email linked (2FA enabled)', devInfo.label);
-    await sendTemplatedEmail(env, email, buildSecurityAlertEmail('provider_linked', { provider: 'メールアドレス' }, 'ja'), 'ja');
+    runInBg(ctx, sendTemplatedEmail(env, email, buildSecurityAlertEmail('provider_linked', { provider: 'メールアドレス' }, 'ja'), 'ja'));
     const updated = await db.prepare(`SELECT * FROM accounts WHERE id = ?`).bind(accId).first<Record<string, any>>();
     return jsonResp(request, { user: await formatAccountUser(db, updated!, auth.row.reauthenticated_at) });
   }
@@ -2356,7 +2362,7 @@ export async function handleAccountTicketRequest(
     }
     await logSecurityEvent(db, accId, 'password_changed', isChange ? 'パスワードを変更しました' : 'パスワードを設定しました', isChange ? 'Password changed' : 'Password set', devInfo.label);
     if (email) {
-      await sendTemplatedEmail(env, email, buildSecurityAlertEmail(isChange ? 'password_changed' : 'password_set', {}, 'ja'), 'ja');
+      runInBg(ctx, sendTemplatedEmail(env, email, buildSecurityAlertEmail(isChange ? 'password_changed' : 'password_set', {}, 'ja'), 'ja'));
     }
     const updated = await db.prepare(`SELECT * FROM accounts WHERE id = ?`).bind(accId).first<Record<string, any>>();
     return jsonResp(request, { user: await formatAccountUser(db, updated!, nowIso) });
@@ -2385,7 +2391,7 @@ export async function handleAccountTicketRequest(
       .run();
     await logSecurityEvent(db, accId, enable ? '2fa_enabled' : '2fa_disabled', enable ? '2段階認証を有効にしました' : '2段階認証をオフにしました', enable ? '2FA enabled' : '2FA disabled', devInfo.label);
     if (auth.row.email) {
-      await sendTemplatedEmail(env, String(auth.row.email), buildSecurityAlertEmail(enable ? '2fa_enabled' : '2fa_disabled', {}, 'ja'), 'ja');
+      runInBg(ctx, sendTemplatedEmail(env, String(auth.row.email), buildSecurityAlertEmail(enable ? '2fa_enabled' : '2fa_disabled', {}, 'ja'), 'ja'));
     }
     const updated = await db.prepare(`SELECT * FROM accounts WHERE id = ?`).bind(accId).first<Record<string, any>>();
     return jsonResp(request, { user: await formatAccountUser(db, updated!, nowIso) });
@@ -2427,7 +2433,7 @@ export async function handleAccountTicketRequest(
     }
     await logSecurityEvent(db, accId, 'backup_codes_regenerated', '緊急バックアップコードを再発行しました', 'Backup codes regenerated', devInfo.label);
     if (auth.row.email) {
-      await sendTemplatedEmail(env, String(auth.row.email), buildSecurityAlertEmail('backup_codes_regenerated', {}, 'ja'), 'ja');
+      runInBg(ctx, sendTemplatedEmail(env, String(auth.row.email), buildSecurityAlertEmail('backup_codes_regenerated', {}, 'ja'), 'ja'));
     }
     const updated = await db.prepare(`SELECT * FROM accounts WHERE id = ?`).bind(accId).first<Record<string, any>>();
     return jsonResp(request, { codes, user: await formatAccountUser(db, updated!, auth.row.reauthenticated_at) });
@@ -2515,11 +2521,14 @@ export async function handleAccountTicketRequest(
     await db.prepare(`DELETE FROM account_sessions WHERE account_id = ?`).bind(accId).run();
     await logSecurityEvent(db, accId, 'deletion_requested', 'アカウント削除を申請しました（7日間猶予）', 'Account deletion scheduled (7-day grace)', devInfo.label);
     if (auth.row.email) {
-      await sendTemplatedEmail(
-        env,
-        String(auth.row.email),
-        buildSecurityAlertEmail('deletion_requested', { scheduledAt: scheduledIso.slice(0, 10) }, 'ja'),
-        'ja'
+      runInBg(
+        ctx,
+        sendTemplatedEmail(
+          env,
+          String(auth.row.email),
+          buildSecurityAlertEmail('deletion_requested', { scheduledAt: scheduledIso.slice(0, 10) }, 'ja'),
+          'ja'
+        )
       );
     }
     return jsonResp(request, { ok: true, scheduledPurgeAt: scheduledIso }, 200, { 'Set-Cookie': makeSessionCookie('', 0) });
